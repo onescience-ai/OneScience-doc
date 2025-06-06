@@ -1,0 +1,1177 @@
+
+
+
+
+
+
+
+
+![logo](.\image\logo1-256x256.png)
+
+<div style="text-align: center;">
+   <h1><p>OneScience用户手册</p>
+   </h1>
+       <b>v0.1.1</b>
+</div>
+
+
+
+[TOC]
+
+
+
+# 项目介绍
+
+OneScience是基于先进的深度学习框架打造的科学计算工具包，旨在通过一系列高度集成的组件加速科学研究和技术开发进程。该工具包包括前沿的数据集、基础模型、预训练模型以及前后处理工具，支持物理模拟、电磁学、化学以及生物学等多个领域的研究。
+
+### 项目地址
+
+https://github.com/hpccube/OneScience
+
+### 项目架构
+
+![OneScience项目架构图](.\image\arch1.png)
+
+# 在超算互联网使用
+
+超算互联网地址： https://www.scnet.cn/
+
+OneScience应用官方发布店铺：[OneScience科学智能服务](https://www.scnet.cn/ui/mall/detail/shop?id=1846026866430099458)
+
+进入店铺主页，可以在全部商品中查找相关模型，并免费购买使用
+
+![image-20250603191142046](.\image\image-20250603191142046.png)
+
+![image-20250603191458987](.\image\image-20250603191458987.png)
+
+商品中提供了完整的示例notebook
+
+
+
+超算互联网AI4S介绍页面：https://www.scnet.cn/home/subject/modular/index284.html
+
+
+
+# 自定义安装与配置
+
+## 1. 依赖安装
+
+python版本：python>3.8（尽量使用python3.10,目前测试基于python3.10）
+
+DCU平台： 
+
+1. 配置DTK环境：
+
+   方案一：使用`module load` 直接加载DTK环境
+
+   方案二： 在光合社区下载，下载地址： https://cancon.hpccube.com:65024/1/main/DTK-25.04 （需要在运行代码前手动加载DTK环境: `soruce {dtk目录}/env.sh`）
+
+2. DAS软件包安装：使用pip从光合社区下载安装相关包
+
+   `pip install https://download.sourcefind.cn:65024/directlink/4/pytorch/DAS1.5/torch-2.4.1+das.opt2.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl`
+
+   `pip install https://download.sourcefind.cn:65024/directlink/4/vision/DAS1.5/torchvision-0.19.1+das.opt2.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl`
+
+## 2. 安装OneScience
+#### 从pypi或其它公共源安装
+
+`pip install onescience`
+
+
+#### 源码安装
+
+`pip install .`
+
+# 快速开始
+
+## 安装测试
+
+```python
+>>> import torch
+>>> from onescience.models.unet import UNet
+>>> inputs = torch.randn(1, 1, 96, 96, 96).cuda()
+>>> print("The shape of inputs: ", inputs.shape)
+>>> model = UNet(
+        in_channels=1,
+        out_channels=1,
+        model_depth=5,
+        feature_map_channels=[64, 64, 128, 128, 256, 256, 512, 512, 1024, 1024],
+        num_conv_blocks=2,
+    ).cuda()
+>>> x = model(inputs)
+>>> print("model: ", model)
+>>> print("The shape of output: ", x.shape)
+```
+
+## slurm提交测试
+
+```
+
+```
+
+
+
+
+
+## AI框架支持
+
+### Pytorch
+
+```
+
+```
+
+
+
+### Jax
+
+```
+
+```
+
+
+
+## 并行框架支持
+
+### DeepSpeed
+
+
+
+```
+
+```
+
+
+
+### flax
+
+```
+
+```
+
+
+
+# 多学科案例
+
+
+
+## 地球科学（AI for Earth)
+
+### 海洋
+
+#### Oceancast
+
+##### 模型简介
+
+该项目实现海浪(海流)细时空分辨率预测，模型参照 [FourCastNet：使用自适应傅里叶神经算子的全球数据驱动高分辨率天气模型](https://arxiv.org/abs/2202.11214) 的代码构建。<br>
+
+OceanCast 是一种全球数据驱动的海浪/海流/洋流预报模型，可提供1° 分辨率的精确超短期全球预测。
+
+OceanCast 可准确预测高分辨率、快速时间尺度变量，例如海浪高度、海浪周期、海浪方向(海表温、海表盐、海面高度或洋流)等。
+
+通过修改conf/oceancast.yaml中待预测的input/output_type，可切换海浪/海流/洋流预报模型
+
+##### 模型结构
+
+主要参考FourCastNet中基于傅里叶算子的AFNO网络结构
+
+##### 数据集准备
+
+集群数据集目录 = /work/home/onescience2025/zhaozhn/onescience/examples/earth （天津节点暂存）
+
+数据集目录 =  {集群数据集目录}/oceancast/data” 
+
+先通过"python data_preprocess.py"进行数据预处理，需要指定"wind_u_dir"和"wind_v_dir"路径，天津K100则修改为"data/Wind_U10"和"data/Wind_V10"，预处理得到的数据将存放在'data/Wind_Cos'、'data/Wind_Sin'、'data/Wind_Strength'中。
+
+需要在conf/oceancast.yaml中修改数据路径，其他环境则需要将下述路径进行改动，下述路径以天津K100为例展示，具体修改方法为：
+
+```
+count_data_path: 'data/Wind_Sin' ========================》无需修改
+ocean_data_path: 'data/' ========================》存放Wave等数据的路径
+wind_data_path: 'data/' ========================》无需修改，由data_preprocess.py产生
+current_data_path: 'data/'========================》若进行洋流预测，修改为存放Current数据的位置
+```
+
+若使用少量数据测试，需将'onescience/src/onescience/utils/fcn/data_loader_ocean.py' 中Line 88~89进行修改，确保train/valid/test都要有数据。例如准备5年数据，则相应需要修改为0.6×total_files以及0.8×total_files，确保训练使用3年、验证1年、推理1年。
+
+##### 训练
+
+
+
+目前仍需手动安装2个额外的包，参考命令如下：
+
+```
+pip install einops
+
+pip install ruamel.yaml
+```
+
+通过文件夹内'sbatch slurm.sh'提交作业，先创建log文件夹，每个节点有4卡，目前是单节点4卡；
+
+若没有该文件，则参考下述命令手动创建即可。
+
+```
+#!/bin/bash
+#SBATCH -p k100ai
+#SBATCH -N 1
+#SBATCH --gres=dcu:4
+#SBATCH --cpus-per-task=32
+#SBATCH --ntasks-per-node=1
+#SBATCH -J onescience
+#SBATCH -o logs/%j.out
+#SBATCH -e logs/%j.out
+#SBATCH -x a02r2n15
+
+echo "START TIME: $(date)"
+
+module purge
+module load compiler/dtk/25.04
+
+source ~/conda.env
+conda activate onescience
+
+export NCCL_IB_HCA=mlx5_0
+export NCCL_SOCKET_IFNAME=ib0
+export HSA_FORCE_FINE_GRAIN_PCIE=1
+export OMP_NUM_THREADS=1
+export HIP_VISIBLE_DEVICES=0,1,2,3
+
+which python
+which hipcc
+
+nodes=$(scontrol show hostnames $SLURM_JOB_NODELIST)
+nodes_array=($nodes)
+
+# 第一个节点的地址
+master_addr=${nodes_array[0]}
+
+# 主节点的端口（可以根据需要调整）
+master_port=29500
+
+# 在每个节点上启动 torchrun
+echo SLURM_NNODES=$SLURM_NNODES
+echo master_addr=$master_addr
+echo master_port=$master_port
+
+srun --nodes=$SLURM_NNODES --ntasks=$SLURM_NNODES torchrun \
+            --nnodes=$SLURM_NNODES \
+            --node_rank=$SLURM_NODEID \
+            --nproc_per_node=4 \
+            --rdzv_id=$SLURM_JOB_ID \
+            --rdzv_backend=c10d \
+            --rdzv_endpoint=$master_addr:$master_port \
+            train_oceancast.py
+```
+
+
+
+##### 在超算互联网使用
+
+商品地址： https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=MODEL&id=1870277805564973058
+
+##### 许可证
+
+Oceancast 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
+
+### 气象（格式： H3)
+
+#### GraphCast （格式：H4)
+
+##### 模型简介 (格式：H5)
+
+
+
+##### 模型结构 (格式：H5)
+
+
+
+##### 数据集准备 (格式：H5)
+
+
+
+##### 训练 (格式：H5)
+
+
+
+##### 许可证 (格式：H5)
+
+
+
+#### FourCastNet
+
+
+
+#### NowcastNet
+
+
+
+#### Pangu-Weather
+
+
+
+
+
+## 生命科学 （AI for Life）
+
+#### Protenix
+
+##### 模型简介
+
+Protenix是字节跳动AML AI4Science团队开发的一款基于PyTorch框架的生物分子结构预测模型。作为AF3的可训练复现且完全开源的项目，Protenix成功打破了AlphaFold3在实际应用领域的局限性。研究人员不仅可以使用该模型生成新的预测结果，还能针对特定应用场景对模型进行微调。Protenix在不同分子类型的结构预测中表现出色，其预测效果与AlphaFold3、AlphaFold-Multimer 2.3和RoseTTAFold2NA相比具有竞争力。
+
+##### 模型结构
+
+主要参考AlphaFold3网络结构： 
+
+![](.\image\alphafold3-architecture.png)
+
+##### 数据集准备
+
+训练及推理数据集已存放在**`**/public/SothisAI/sharingCenter/data/easyscience/protenix**`**目录，当前环境可访问。  
+
+该数据集大小约 1T，数据集目录结构如下，数据集路径由**`**./configs/configs_data.py**`**文件中**`** DATA_ROOT_DIR**`** 指定。
+
+```shell
+├── components.v20240608.cif  *# ccd源文件，可用于推理*
+├── components.v20240608.cif.rdkit_mol.pkl  *# 由 ccd 源文件生成的 RDKit Mol 对象可用于推理*
+├── indices  *# chain 或者 interface 条目*
+├── mmcif  *# raw mmcif data*
+├── mmcif_bioassembly  *# 预处理的wwPDB结构数据*
+├── mmcif_msa  *# msa文件*
+├── posebusters_bioassembly  *# 预处理的posebusters结构数据*
+├── posebusters_mmcif  *# raw mmcif data*
+├── recentPDB_bioassembly  *# 预处理的recentPDB结构数据*
+└── seq_to_pdb_index.json  *# 序列到PDB ID的映射文件*
+```
+
+微调数据集示例列表可查看文件 *./ft_datasets/finetune_subset.txt*。  
+
+推理需要输入json文件可参考文件 *./infer_datasets/example.json*。
+
+##### 训练
+
+**单卡训练**
+
+运行`./runner/train.py`脚本进行微调训练，暂不支持`USE_DEEPSPEED_EVO_ATTTENTION`和`fast_layernorm`功能，默认不开启。<br>
+微调过程大多参数与训练脚本中设置类似，下面仅介绍不同于训练过程的参数设置：
+
+- checkpoint_path：预训练权重文件路径
+- run_name：模型名称，微调阶段名称为`protenix_finetune`
+- load_checkpoint_path：预训练权重文件路径
+- load_ema_checkpoint_path：设置同`load_checkpoint_path`
+- data.weightedPDB_before2109_wopb_nometalc_0925.base_info.pdb_list：微调示例数据集列表
+
+```shell
+python3 ./runner/train.py \
+--run_name protenix_finetune \
+--seed 42 \
+--base_dir ./output \
+--dtype bf16 \
+--project protenix \
+--use_wandb false \
+--diffusion_batch_size 48 \
+--eval_interval 400 \
+--log_interval 50 \
+--checkpoint_interval 400 \
+--ema_decay 0.999 \
+--train_crop_size 384 \
+--max_steps 100000 \
+--warmup_steps 2000 \
+--lr 0.001 \
+--sample_diffusion.N_step 20 \
+--load_checkpoint_path $checkpoint_path \
+--load_ema_checkpoint_path $checkpoint_path \
+--data.train_sets weightedPDB_before2109_wopb_nometalc_0925 \
+--data.weightedPDB_before2109_wopb_nometalc_0925.base_info.pdb_list ft_datasets/finetune_subset.txt \
+--data.test_sets recentPDB_1536_sample384_0925,posebusters_0925
+```
+
+**单节点多卡微调**
+
+```shell
+torchrun --nnodes=1 --nproc_per_node=$nproc_per_node --master_port=25003 ./runner/train.py \
+    --run_name protenix_finetune \
+    --seed 42 \
+    --base_dir ./output \
+    --dtype bf16 \
+    --project protenix \
+    --use_wandb false \
+    --diffusion_batch_size 48 \
+    --eval_interval 400 \
+    --log_interval 50 \
+    --checkpoint_interval 400 \
+    --ema_decay 0.999 \
+    --train_crop_size 384 \
+    --max_steps 100000 \
+    --warmup_steps 2000 \
+    --lr 0.001 \
+    --sample_diffusion.N_step 20 \
+    --load_checkpoint_path $checkpoint_path \
+    --load_ema_checkpoint_path $checkpoint_path \
+    --data.train_sets weightedPDB_before2109_wopb_nometalc_0925 \
+    --data.weightedPDB_before2109_wopb_nometalc_0925.base_info.pdb_list ft_datasets/finetune_subset.txt \
+    --data.test_sets recentPDB_1536_sample384_0925,posebusters_0925
+```
+
+**多节点训练**
+
+slurm提交
+
+```
+sbatch  slurm脚本
+```
+
+
+
+##### 推理
+
+运行`./runner/inference.py`脚本进行推理，暂不支持`USE_DEEPSPEED_EVO_ATTTENTION`和`fast_layernorm`功能，默认不开启。<br>
+主要参数介绍：
+
+- seeds：随机种子确保结果可复现，默认101
+- input_json_path：输入json文件路径
+- dtype：推理精度，`bf16`和`fp32`可选
+- num_workers：默认16，可根据测试环境cpu资源进行增减
+- dump_dir：推理结果保存路径
+- model.N_cycle：推理循环次数，默认10
+- sample_diffusion.N_sample：推理生成样本个数，默认5
+- sample_diffusion.N_step: diffusion过程的步骤数，默认200
+- load_checkpoint_path: 设置进行推理的预训练模型路径
+
+
+
+```shell
+# 待补全
+python3 runner/inference.py \
+--seeds $seed \
+--dtype bf16 \
+--num_workers 8 \
+--load_checkpoint_path $load_checkpoint_path \
+--dump_dir $dump_dir \
+--input_json_path $input_json_path \
+--model.N_cycle $N_cycle \
+--sample_diffusion.N_sample $N_sample \
+--sample_diffusion.N_step $N_step
+```
+
+##### 在超算互联网使用
+
+
+
+##### 许可证
+
+Protenix 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
+
+
+
+
+
+#### EVO2
+
+
+
+
+
+## 工业仿真
+
+### 流体力学（AI for CFD）
+
+#### DeepCFD 
+
+##### 模型简介 
+
+通过数值求解纳维-斯托克斯方程的计算流体动力学（CFD）仿真，在工程应用领域中是一个必不可少的工具。然而，对于实际流体问题，例如在气动外形优化中，CFD程序所需的计算成本和内存需求会变得非常高。这一高昂的成本与流体流动控制方程的复杂性相关联，其中包括难以解决的非线性偏微分项，这导致了长时间的计算，限制了设计方案迭代速度。
+
+该模型参照 [DeepCFD](https://arxiv.org/abs/2004.08826) 的代码构建，基于卷积神经网络（CNN）模型，它能有效地为非均匀稳定层流的问题提供近似解。它能够直接从用最先进CFD代码生成的真实数据中学习纳维-斯托克斯方程的完整解，包括速度场和压力场。使用DeepCFD，在低误差率的情况下，相比传统CFD方法，速度提高了最多三个数量级。
+
+
+##### 模型结构
+
+该项目中包括单解码器和多解码器的 “AutoEncoder” 及 “UNet” 架构，具体细节可参考[原论文](https://arxiv.org/abs/2004.08826)。
+
+##### 数据集准备
+
+此项目的数据集可以使用以此链接[下载](https://zenodo.org/record/3666056/files/DeepCFD.zip?download=1)。该文件夹包含文件 dataX 和 dataY，其中第一个文件提供了981个管道流样本的几何输入信息，而dataY文件则提供了这些样本的真实CFD解，包括使用simpleFOAM求解器得到的速度（Ux和Uy）场和压力（p）场。图1详细描述了每个文件的结构。
+
+该数据集中的数据使用 OpenFOAM 求得。数据集有两个文件 dataX 和 dataY。dataX 包含 981 个通道流样本几何形状的输入信息，dataY 包含对应的 OpenFOAM 求解结果。dataX 和 dataY 都具有相同的维度（Ns，Nc，Nx，Ny），其中第一轴是样本数（Ns），第二轴是通道数（Nc），第三和第四轴分别是 x 和 y 中的元素数量（Nx 和 Ny）。在输入数据 dataX 中，第一通道是计算域中障碍物的SDF（Signed distance function），第二通道是流动区域的标签，第三通道是计算域边界的 SDF。在输出数据 dataY 中，第一个通道是水平速度分量（Ux），第二个通道是垂直速度分量（Uy），第三个通道是流体压强（p）。
+
+<figure style="text-align: center;">
+  <img src="./ReadmeFiles/DataStruct.png" style="width:70%;" alt="" />
+  <figcaption><b>图 1.</b> DeepCFD toy dataset structure</figcaption>
+</figure>
+
+
+用户也可以添加自己的数据集用于训练和推理。
+
+##### 训练
+
+**单卡训练**
+
+```shell
+python3 deepcfd.py [OPTIONS]
+Options:
+    -d, --device        TEXT  device: 'cpu', 'cuda', 'cuda:0' (default: cuda if available)
+    -n, --net           TEXT  network architecture: UNetEx or AutoEncoder (default: UNetEx)
+    -mi, --mmodel-input PATH  input dataset with sdf1,flow-region and sdf2 fields (default: dataX.pkl)
+    -mo, --model-output PATH  output dataset with Ux,Uy and p (default: dataY.pkl)
+    -o, --output        PATH  model output (default: mymodel.pt)
+    -k, --kernel-size   INT   kernel size (default: 5)
+    -f, --filters       TEXT  filter size (default: 8,16,32,32)
+    -l, --learning-rate FLOAT learning rage (default: 0.001)
+    -e, --epochs        INT   number of epochs (default: 1000)
+    -b, --batch-size    INT   training batch size (default: 32)
+    -p, --patience      INT   number of epochs for early stopping (default: 300)
+    -v, --visualize           flag for visualizing ground-truth vs prediction plots (default: False)
+```
+
+**推理**
+
+```shell
+python inference.py
+```
+
+**slurm提交**
+
+```shell
+sbatch slurm脚本
+```
+
+##### 超算互联网使用
+
+商品地址：https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=MODEL&id=1869646180991709186&resource=MODEL&keyword=deepcfd
+
+##### 许可证 
+
+DeepCFD 项目（包括代码和模型参数）在[MIT](https://github.com/mdribeiro/DeepCFD/blob/master/LICENSE)许可下提供，可免费用于学术研究和商业用途。
+
+
+
+#### vortex_shedding_MGN
+
+##### 模型简介 
+
+该示例是 [DeepMind](https://github.com/deepmind/deepmind-research/tree/master/meshgraphnets) 涡街示例的 PyTorch 版本重实现。演示了如何训练图神经网络（GNN）以评估参数化几何上的瞬态涡街。
+
+MeshGraphNets 是一种用于处理网格数据的图神经网络（GNN）架构，特别适用于模拟物理系统中的复杂相互作用。MeshGraphNets 结合了图神经网络的强大表示能力和物理模拟的精确性，能够高效地模拟和预测复杂的物理现象。
+
+##### 模型结构 
+
+该模型是自回归的。首先通过图神经网络将图状态编码为潜在向量。然后，多头时序模型将初始条件的token和物理参数作为输入，在潜在空间中预测后续时间序列的解，类似语言模型的方式。
+
+模型使用输入网格为每个样本构造一个双向的 DGL 图。  
+节点特征包含（共3个）：
+
+- 时间步 $t$ 的速度分量，即 $u_t$, $v_t$  
+- 时间步 $t$ 的压力，$p_t$
+
+每个样本的边特征是时间无关的，包含（共3个）：
+
+- 边两端节点之间的相对 $x$ 和 $y$ 距离  
+- 相对距离向量的 L2 范数
+
+模型的输出是未来时间步的速度分量，即 $[\ldots, (u_{t}$, $v_{t}), (u_{t+1}$, $v_{t+1}), \ldots]$，以及压力 $[\ldots,p_{t},p_{t+1}\,\ldots]$。
+
+对于 PbGMR-GMUS，编码器和解码器的隐藏维度均设为128，且均由两层隐藏层组成。编码-解码过程每个 GPU 的批量大小设为1。处理器中使用均值聚合进行消息传递。学习率为0.0001，按指数衰减，衰减率为0.9999991。训练轮数为300。
+
+多头注意力时间模型中，每个令牌的维度为 $3 \times 256 = 768$，时间模型的隐藏维度为 $4 \times 768 = 3072$，头数为 8。用于序列模型训练的每个 GPU 批次大小为 10。训练轮数设置为 200000。
+
+##### 数据集准备 
+
+本示例使用涡街数据集。数据集包含 51 个训练样本和 50 个测试样本，这些样本均使用 OpenFOAM 在不规则的二维三角网格上模拟得到，每个样本包含 401 个时间步，时间步长为 0.5 秒。样本中的雷诺数各不相同。每个样本共享相同的网格，节点数为 1699。可以通过执行以下命令从DeepMind的仓库下载数据：
+
+```shell
+cd raw_dataset
+sh download_dataset.sh cylinder_flow
+```
+
+##### 训练 
+
+此示例要求tensorflow库加载.tfrecord中的数据格式。安装时使用
+
+```shell
+pip install tensorflow
+```
+
+**单卡训练**
+
+```shell
+python train.py
+```
+
+**多卡训练**
+
+```bash
+mpirun -np <num_GPUs> python train.py
+```
+
+**推理**
+
+```bash
+python inference.py
+```
+
+这将以 `.gif` 格式保存测试数据集的预测结果，文件存放在 `animations` 目录下。
+
+**多节点训练**
+
+```shell
+sbatch slurm脚本
+```
+
+##### 超算互联网使用
+
+商品地址：https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=MODEL&id=1848650507239088129&resource=MODEL&keyword=meshgraphnet
+
+#### CFDbench
+
+##### 模型简介 
+
+##### 模型结构 
+
+##### 数据集准备 
+
+##### 训练 
+
+##### 许可证 
+
+#### BENO
+
+##### 模型简介 
+
+##### 模型结构 
+
+##### 数据集准备 
+
+##### 训练 
+
+##### 许可证 
+
+#### PDENNEval
+
+##### 模型简介 
+
+##### 模型结构 
+
+##### 数据集准备 
+
+##### 训练 
+
+##### 许可证 
+
+#### Pinnsformer
+
+##### 模型简介 
+
+##### 模型结构 
+
+##### 数据集准备 
+
+##### 训练 
+
+##### 许可证
+
+### 固体力学（AI for Solid）
+
+#### Plane_stress 
+
+##### 模型简介 
+
+该项目是一个基于物理信息神经网络（PINN）的平面应力问题求解器。
+
+实现了论文中《物理信息神经网络方法求解平面应力问题》算例二（带缺陷板的平面应力分析）PINN的求解过程。针对左下角含1/4圆孔的正方形板，在复杂边界条件和正弦分布荷载作用下，通过PINN方法无网格求解位移场和应力场，有效避免了传统有限元的剪切锁死问题。
+
+弹性模量 E 为5Pa，泊松比 μ 为 0.3。正方形边长为 1m，圆的圆心在（0，0）处，半径为 0.2m，在正方形板的右侧施加大小为 q=sin（y*π/2）的分布力。
+
+<figure style="text-align: center;">
+  <img src="../../../doc/plane.png" style="width:40%;" alt="" />
+  <figcaption><b>图 1.</b> 缺陷板结构图。</figcaption>
+</figure>
+
+
+应力边界条件为：
+\[
+\begin{cases}
+\sigma_{xx}(1,y) = \sin\left(\frac{\pi}{2} \times y\right) \\
+\sigma_{xy}(x,0) = 0 \\
+\sigma_{xy}(0,y) = 0 \\
+\sigma_{xy}(1,y) = 0 \\
+\sigma_{xy}(x,1) = 0 \\
+\sigma_{yy}(x,1) = 0
+\end{cases}
+\]
+
+弧线应力边界条件为：
+\[
+\begin{cases}
+\sigma_{xx} n_x + \sigma_{xy} n_y = 0 \\
+\sigma_{xy} n_x + \sigma_{yy} n_y = 0
+\end{cases}
+\]
+其中，$n_x$ 和 $n_y$ 分别是弧线法向量与 $x$, $y$ 轴线的余弦值。
+
+位移边界条件为：
+\[
+\begin{cases}
+u_x(0,y) = 0 \\
+u_y(x,0) = 0
+\end{cases}
+\]
+
+施加在右侧的分布载荷为：
+\[
+q = \sin\left(\frac{\pi}{2} \times y \right)
+\]
+
+
+##### 模型结构
+
+本项目中的物理信息神经网络（PINN）采用多层全连接神经网络（Fully Connected Neural Network, FCNN）作为基础结构。网络输入为空间坐标，输出为目标物理场变量（如应力和位移）。网络通过自动微分技术嵌入物理方程约束，使得模型在满足数据拟合的同时严格遵守对应的偏微分方程（PDE）。
+
+
+##### 数据集准备
+
+物理驱动的 PINN（Physics-Informed Neural Network）无需传统的训练数据，仅依赖于空间域中的采样点。在本项目中，采样点通过在空间域内随机生成的方式构建，为模型提供计算与约束所需的网格节点。
+
+##### 训练
+
+**单卡训练**
+
+```shell
+python Train.py 
+```
+
+推理
+
+```shell
+python Inference.py 
+```
+
+
+
+#### 
+
+
+
+## 材料化学（AI for Chemistry)
+
+
+
+#### MACE
+
+
+
+
+
+
+
+# 多学科数据集支持
+
+## 地球科学
+
+#### ERA5_0.25度再分析数据集
+
+##### 数据集使用
+
+```
+
+```
+
+
+
+##### 在超算互联网使用
+
+数据集商品地址： https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=DATA&id=1873234679967834114
+
+
+
+
+
+## 生命信息
+
+#### Alphafold3数据集
+
+##### 数据集使用
+
+
+
+##### 在超算互联网使用
+
+数据集地址：
+
+#### Protenix数据集
+
+##### 在超算互联网使用
+
+数据集地址：
+
+
+
+#### Genecorpus-30M数据集
+
+
+
+
+
+## 流体仿真
+
+
+
+
+
+## 材料化学
+
+
+
+# 
+
+
+
+# 实用模型结构
+
+### Graph
+
+
+
+# Baseline
+
+## 地球科学
+
+## 生命科学
+
+## 流体仿真
+
+## 材料化学
+
+
+
+# 模型效果优化
+
+## 强化学习
+
+
+
+## MOE
+
+
+
+# 性能优化
+
+### checkpoint显存优化
+
+**checkpoint 显存优化技术**，也称为 **Activation Checkpointing** 或 **Gradient Checkpointing**。这是在训练大模型（如 GPT、BERT、ViT 等）时，**以显存换计算**的一种关键技术，尤其用于减少前向传播时激活值占用的大量显存。在深度学习训练中：前向传播时需要保存每一层的中间激活值（activations），以供反向传播计算梯度，对于大模型，这些激活值的显存占用往往超过权重本身，在显存有限时，无法加载整个模型或使用较大 batch size。
+
+checkpoint核心思想是训练时不是保存所有中间激活值，而是只保存部分（或极少数）激活值；需要反向传播时再重新计算前向传播以获取这些值。具体来说：
+
+- 正常训练：保存所有中间激活 → 显存大，速度快；
+- Checkpoint 训练：只保存某些层的输入，反向传播时再前向一次 → 显存小，速度略慢。
+
+这是一种**“显存换算力”**的策略。
+
+在pytorch中，checkpoint使用方法是：
+
+```python
+import torch.utils.checkpoint as cp
+
+def custom_forward(*inputs):
+    return model_layer(*inputs)
+
+out = cp.checkpoint(custom_forward, input)
+```
+
+这种方式需要对整个模型结构使用checkpoint优化技术，无法高效地对模型模块选择性使用，onescience框架对pytorch原生checkpoint模块进行了封装，可以在model的任意子模块选择性使用checkpoint，更加方便灵活，同时兼容分布式训练的判断。
+
+使用示例：
+
+```python
+from onescience.memory.checkpoint import replace_function
+
+with replace_function(my_model, ['layer1','layer2','layer3','layer4'],dist.world_size > 1):
+        outpred_surface, outpred_upper_air = my_model(invar)
+```
+
+使用python上下文管理方式，对模型的layer1，layer2，layer3和layer4四个子模块使用checkpoint技术优化训练显存。
+
+### DualpipeV加速技术(赵中宁)
+
+
+
+### 高性能核函数
+
+
+
+
+
+# 实用工具
+
+
+
+### 显存监控工具
+
+模型在不同网络层运算节点的前向和反向过程中，经过网络层前后显存一般会存在变化。显存监控工具主要是为了在训练过程中，监视这种显存变化。具体的实现原理是在模型中利用pytorch的hook注册机制，在运算前后监控硬件资源变化。
+
+使用示例：
+
+```python
+from onescience.memory.checkpoint import register_memory_class
+
+cls_ins = register_memory_class() #如果需要写入日志，则 cls_ins = register_memory_class(logger)
+cls_ins.apply(model)
+
+```
+
+在model运行的时候，在反向和前项的过程中，都会打印每个模块的运算前后的显存占用情况。
+
+### torch profiling插桩工具
+
+
+
+### 显存预警工具
+
+
+
+### 模型精度检查工具
+
+
+
+# Science工作流
+
+
+
+## 地球科学
+
+
+
+## 生命信息
+
+
+
+## 流体仿真
+
+
+
+## 材料科学
+
+
+
+# OneScience智能化
+
+
+
+### 智能体介绍
+
+
+
+
+
+### 基座模型部署
+
+Onescience智能体目前使用了两个基座模型，Qwen2.5-7B-instuct和Qwen3-32B-dense模型。7B的模型可以在单节点单卡部署，32B的模型在单节点4卡k100AI服务器采用tensor并行部署。从测试效果上看，32B模型的推理效果更好，但速度稍慢一些。
+
+另外Qwen3是混合推理模型，可以看到模型的推理和思考过程。
+
+7B模型部署
+
+```bash
+conda activate vllm
+source env_dtk25.04
+python -m vllm.entrypoints.openai.api_server --model "/work/home/onescience2025/.cache/modelscope/hub/Qwen/Qwen2.5-7B-Instruct" --served-model-name "qwen7B"
+```
+
+32B模型部署
+
+```bash
+conda activate vllm
+source env_dtk25.04
+python -m vllm.entrypoints.openai.api_server --model "/work/home/onescience2025/deepseek/qwen3" --served-model-name "qwen3_32B" --tensor-parallel-size 4
+```
+
+
+
+### 功能介绍
+
+#### 功能一：基于RAG的DCU科学应用计算平台使用助手
+
+为了提升科研人员和工程技术人员在使用 DCU科学应用计算平台和Onescience框架过程中的效率和体验，我们构建了一个基于 RAG技术与本地知识库融合的智能助手系统。该助手能够精准理解用户提出的自然语言问题，并结合平台的实际使用文档、工程配置经验和科学计算软件知识，给出专业、上下文相关的解答与建议。
+
+系统依托先进的 RAG 架构，将大语言模型的生成能力与本地化知识检索结合起来，解决了传统问答系统中“生成内容不可靠”与“无法结合私有知识”的痛点。我们通过构建结构化的知识库，涵盖了 DCU 平台的账户管理、作业调度、容器/虚拟环境配置、MPI 分布式计算、GPU 加速编程、常见科学软件使用（如 GROMACS、LAMMPS、Gaussian 等）、性能优化技巧、常见报错诊断等模块，实现了对用户多种使用场景的智能覆盖。
+
+用户只需以自然语言提出问题，例如“如何提交一个使用8张GPU的深度学习作业？”或“为什么我的MPI作业中断在初始化阶段？”，系统就会基于上下文检索相关文档和历史经验，并结合语言模型生成高质量回答，做到“问一句，答到底”。此外，该系统支持多轮对话、代码/配置片段展示、超链接跳转等功能，增强实用性和交互性。
+
+通过本助手系统，我们致力于降低平台使用门槛，减少人工支持负担，加速科研人员对高性能计算资源的掌握与利用，最终提升整个科研平台的服务智能化水平。
+
+##### 使用案例1
+
+**query：MACE单节点运行的命令是什么？**
+
+> [ANSWER]
+> <think>
+> 好的，用户问的是MACE单节点运行的命令是什么。我需要先回想一下知识库里的相关内容。记得在“MACE适配与优化.docx”里有提到单节点运行的指令。让我查一下那个文件。
+>
+> 在文件里，有一个Python脚本示例，使用的是`mace_run_train`命令，后面跟着各种参数，比如模型名称、训练文件、设备设置为CUDA。另外还有一个使用`torchrun`的示例，里面包含了分布式训练的参数，但用户问的是单节点，可能不需要分布式设置。
+>
+> 需要注意的是，用户可能需要的是最基础的单节点运行命令，不需要多节点配置。所以应该选择不涉及分布式参数的那部分。比如直接运行`mace_run_train`并指定设备为CUDA，同时设置必要的训练参数。另外，文件里还提到了单节点运行的脚本示例，可能需要将路径和参数根据实际情况调整，比如训练数据文件的路径和模型参数。
+>
+> 另外，用户可能需要知道如何安装依赖或者环境配置，但问题只问了命令，所以可能不需要详细说明环境部分。但最好还是给出完整的命令示例，包括参数，这样用户可以直接参考。比如：
+>
+> python3 mace/scripts/run_train.py \
+>     --name='MACE_model' \
+>     --model='MACE' \
+>     --num_interactions=2 \
+>     --num_channels=128 \
+>     --max_L=2 \
+>     --correlation=3 \
+>     --E0s='average' \
+>     --r_max=5.0 \
+>     --train_file='../data/solvent_xtb_train_200.xyz' \
+>     --valid_file='../data/solvent_xtb_test.xyz' \
+>     --num_workers=4 \
+>     --batch_size=10 \
+>     --valid_batch_size=10 \
+>     --max_num_epochs=1000 \
+>     --loss='weighted' \
+>     --error_table='PerAtomRMSE' \
+>     --default_dtype='float32' \
+>     --device='cuda'
+>
+> 同时需要提醒用户根据实际路径和需求调整参数，比如训练文件路径、批次大小等。另外，确保他们已经正确安装了MACE及其依赖项，并配置了CUDA环境。如果用户需要多节点运行，可能需要额外的参数，但当前问题只关注单节点，所以不需要涉及那些内容。
+> </think>
+>
+> MACE单节点运行的命令如下（基于文档中的示例配置）：
+> ```bash
+> python3 mace/scripts/run_train.py \
+>     --name='MACE_model' \
+>     --model='MACE' \
+>     --num_interactions=2 \
+>     --num_channels=128 \
+>     --max_L=2 \
+>     --correlation=3 \
+>     --E0s='average' \
+>     --r_max=5.0 \
+>     --train_file='../data/solvent_xtb_train_200.xyz' \
+>     --valid_file='../data/solvent_xtb_test.xyz' \
+>     --num_workers=4 \
+>     --batch_size=10 \
+>     --valid_batch_size=10 \
+>     --max_num_epochs=1000 \
+>     --loss='weighted' \
+>     --error_table='PerAtomRMSE' \
+>     --default_dtype='float32' \
+>     --device='cuda'
+> ```
+>
+> ### 关键参数说明：
+> 1. **模型配置**：`--model='MACE'` 指定模型类型，`--num_interactions` 和 `--num_channels` 定义模型结构。
+> 2. **训练数据**：`--train_file` 和 `--valid_file` 需替换为实际的训练/验证数据路径。
+> 3. **设备设置**：`--device='cuda'` 表示使用GPU加速（需确保CUDA环境配置正确）。
+> 4. **其他参数**：如 `--batch_size`、`--max_num_epochs` 等需根据硬件资源和任务需求调整。
+>
+> ### 注意事项：
+> - 需提前安装MACE依赖（如`ase`、`torch`等），并配置好DCU/GPU环境。
+> - 若需分布式训练（多节点/多卡），需结合`torchrun`和SLURM配置（文档中提供了多节点适配示例）。
+
+##### 使用案例2
+
+```
+query：Lammps在HIP上的编译命令是什么？
+```
+
+> [ANSWER]
+> <think>
+> 好的，用户问的是Lammps在HIP上的编译命令是什么。我需要先查看提供的知识库内容，找到相关的编译命令。
+>
+> 在知识库中，有一个名为“Lammps编译命令.docx”的文件，里面详细记录了使用HIP进行编译的cmake命令。具体来说，用户需要的是HIP部分的编译指令。
+>
+> 打开该文件后，可以看到HIP编译的cmake命令，包括各种参数如-DCMAKE_CXX_COMPILER=hipcc、-DHIP_ARCH=gfx936等。需要将这些参数整理成用户容易理解的格式，并确保没有遗漏关键部分。
+>
+> 同时，需要注意用户可能需要的不仅仅是命令本身，可能还需要一些解释，比如各个参数的作用，或者编译后的安装路径。不过根据问题，用户主要询问的是编译命令，所以重点放在命令的正确性上。
+>
+> 另外，检查是否有其他相关文件提到Lammps的编译，比如是否有不同版本或不同环境下的编译命令。但根据现有知识库，只有这一个文件相关，所以主要参考这个。
+>
+> 确认命令中的路径是否正确，比如-DCMAKE_INSTALL_PREFIX=./lammps-install，用户可能需要根据实际情况调整路径。此外，确保所有必要的参数都已包含，如启用GPU支持、指定HIP架构等。
+>
+> 最后，将编译命令以清晰的方式呈现给用户，并可能附上简要说明，帮助用户理解每个参数的作用，确保他们能够正确执行编译过程。
+> </think>
+>
+> 在HIP架构下编译Lammps的cmake命令如下：
+>
+> ```bash
+> cmake -C ../cmake/presets/kokkos-hip.cmake \
+>         -C ../cmake/presets/most.cmake   \
+>         -C ../cmake/presets/hip.cmake \
+>         ../cmake  \
+>         -DCMAKE_INSTALL_PREFIX=./lammps-install \
+>         -DCMAKE_CXX_COMPILER=hipcc \
+>         -DCMAKE_C_COMPILER=hipcc  \
+>         -DLAMMPS_MACHINE=mpi  \
+>         -DBUILD_SHARED_LIBS=on  \
+>         -DBUILD_MPI=yes -DBUILD_TOOLS=yes \
+>         -DFFT=FFTW3    \
+>         -DFFTW3_LIBRARY=/public/home/hpc_test/compiler/fftw-3.3.8/double/gnu/lib/libfftw3.so   \
+>         -DFFTW3_INCLUDE_DIR=/public/home/hpc_test/compiler/fftw-3.3.8/double/gnu/include/   \
+>         -DPKG_GPU=yes \
+>         -DGPU_API=hip  \
+>         -DHIP_ARCH=gfx936 \
+>         -DKokkos_ARCH_gfx936=ON
+> ```
+>
+> 关键参数说明：
+> 1. `-DHIP_ARCH=gfx936`：指定目标DCU架构型号
+> 2. `-DGPU_API=hip`：启用HIP后端
+> 3. FFTW3路径需要根据实际环境调整
+> 4. `PKG_GPU=yes`：启用GPU加速功能
+> 5. 安装路径可通过`-DCMAKE_INSTALL_PREFIX`参数自定义
+>
+> 编译完成后需执行`make`和`make install`进行构建和安装。实际使用时需要确保HIP编译环境（hipcc）和相关依赖库已正确安装。
+
+相关回复内容都是从我们的知识库文档中检索回复，可以大幅度提升DCU计算平台的使用效率。
+
+#### 功能二：蛋白质预测agent服务
+
+本项目基于 vLLM 部署了高效的大语言模型推理服务，并在其之上构建了一个专注于蛋白质结构预测的智能 Agent 系统。该系统结合多种专业工具，集成了 AlphaFold3 的蛋白质结构推理能力，能够支持从蛋白质序列到三维结构的自动预测流程，面向生物计算、药物设计和结构生物学等科研场景。
+
+Agent 以大语言模型为核心，通过 Tool 使用机制调用 AlphaFold3 推理接口，使用户能够以自然语言直接发起结构预测请求，例如“请预测这个蛋白的结构”或“帮我分析一个突变对结构的影响”，系统会智能解析、调用工具并返回结构可视化结果或 PDB 文件链接。整体架构兼具灵活性与可扩展性，可进一步支持结构分析、功能注释、数据库检索等插件能力。
+
+通过该项目，我们实现了蛋白质结构预测流程的智能化与自动化，探索了大模型在生命科学领域的应用边界，降低了生物结构建模的技术门槛，提升了科研效率。
+
+##### 使用案例
+
+user query: 请帮我预测蛋白质结果，文件路径是/work/home/onescience2025/panpy/af3/alphafold3/af_input/7r6r_data.json
+
+> bot response:
+> [TOOL_CALL] print_wait
+> {}alphafold3正在推理，请等待
+>
+> [TOOL_RESPONSE] print_wait
+> {output: "alphafold3正在推理，请等待"}
+> 已经开始蛋白质预测，请稍候。您的预测结果将保存在以下路径：/work/home/onescience2025/panpy/af3/alphafold3/output/7r6r_result.pdb。预测完成后，您想要查看可视化结果吗？
+
+
+
+user query: 请帮我预测蛋白质结果，文件路径是/work/home/onescience2025/panpy/af3/alphafold3/af_input/7r6r_data.json
+
+> bot response:
+> [TOOL_CALL] af3_infer
+> {"input_json_file": "/work/home/onescience2025/panpy/af3/alphafold3/af_input/7r6r_data.json"}
+> [TOOL_RESPONSE] af3_infer
+> {state: "done", result: "af3 results in ./af_output"}
+> 蛋白质预测已完成，预测结果保存在：/work/home/onescience2025/panpy/af3/alphafold3/output/7r6r_result.pdb。您想要查看可视化结果吗？
+
+
+
+请你帮我把可视化结果放到这个路径下/work/home/onescience2025/deepseek/agent/qwenagent_demo
+
+> bot response:
+> [TOOL_CALL] af3_show
+> {"file_location": "/work/home/onescience2025/deepseek/agent/qwenagent_demo"}
+> [TOOL_RESPONSE] af3_show
+> {state: "done", result: "/work/home/onescience2025/deepseek/agent/qwenagent_demo/f83f3dc4be.html"}
+> 可视化结果已生成，保存在路径：/work/home/onescience2025/deepseek/agent/qwenagent_demo/f83f3dc4be.html。
+
+
+
+
+
+
+
+
+
