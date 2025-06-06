@@ -6,7 +6,7 @@
 
 
 
-![logo](.\image\logo1-256x256.png)
+![logo](./image/logo1-256x256.png)
 
 <div style="text-align: center;">
    <h1><p>OneScience用户手册</p>
@@ -30,7 +30,7 @@ https://github.com/hpccube/OneScience
 
 ### 项目架构
 
-![OneScience项目架构图](.\image\arch1.png)
+![OneScience项目架构图](./image/arch1.png)
 
 # 在超算互联网使用
 
@@ -40,9 +40,9 @@ OneScience应用官方发布店铺：[OneScience科学智能服务](https://www.
 
 进入店铺主页，可以在全部商品中查找相关模型，并免费购买使用
 
-![image-20250603191142046](.\image\image-20250603191142046.png)
+![image-20250603191142046](./image/image-20250603191142046.png)
 
-![image-20250603191458987](.\image\image-20250603191458987.png)
+![image-20250603191458987](./image/image-20250603191458987.png)
 
 商品中提供了完整的示例notebook
 
@@ -323,7 +323,7 @@ Protenix是字节跳动AML AI4Science团队开发的一款基于PyTorch框架的
 
 主要参考AlphaFold3网络结构： 
 
-![](.\image\alphafold3-architecture.png)
+![](./image/alphafold3-architecture.png)
 
 ##### 数据集准备
 
