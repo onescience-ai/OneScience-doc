@@ -496,8 +496,8 @@ Protenix 项目（包括代码和模型参数）在[Apache 2.0](https://github.c
 该数据集中的数据使用 OpenFOAM 求得。数据集有两个文件 dataX 和 dataY。dataX 包含 981 个通道流样本几何形状的输入信息，dataY 包含对应的 OpenFOAM 求解结果。dataX 和 dataY 都具有相同的维度（Ns，Nc，Nx，Ny），其中第一轴是样本数（Ns），第二轴是通道数（Nc），第三和第四轴分别是 x 和 y 中的元素数量（Nx 和 Ny）。在输入数据 dataX 中，第一通道是计算域中障碍物的SDF（Signed distance function），第二通道是流动区域的标签，第三通道是计算域边界的 SDF。在输出数据 dataY 中，第一个通道是水平速度分量（Ux），第二个通道是垂直速度分量（Uy），第三个通道是流体压强（p）。
 
 <figure style="text-align: center;">
-  <img src="./ReadmeFiles/DataStruct.png" style="width:70%;" alt="" />
-  <figcaption><b>图 1.</b> DeepCFD toy dataset structure</figcaption>
+  <img src="./image/DeepCFD_DataStruct.png" style="width:60%;" alt="" />
+  <figcaption><b></b> DeepCFD toy dataset structure</figcaption>
 </figure>
 
 
@@ -524,17 +524,30 @@ Options:
     -v, --visualize           flag for visualizing ground-truth vs prediction plots (default: False)
 ```
 
+**多卡训练**
+
+```shell
+mpirun -np <num_GPUs> --allow-run-as-root python deepcfd.py
+```
+若在 Docker 容器内运行，多GPU命令可能需加 `--allow-run-as-root`。
+
+torchrun启动多节点多卡训练：
+
+```shell
+torchrun --standalone --nnodes=<num_nodes> --nproc_per_node=<num_GPUs> main.py
+```
+
+如果在支持slurm作业调度系统的环境下进行跨节点并行训练，可以执行如下脚本：
+
+```shell
+sbatch slurm.sh
+```
 **推理**
 
 ```shell
 python inference.py
 ```
 
-**slurm提交**
-
-```shell
-sbatch slurm脚本
-```
 
 ##### 超算互联网使用
 
@@ -542,11 +555,11 @@ sbatch slurm脚本
 
 ##### 许可证 
 
-DeepCFD 项目（包括代码和模型参数）在[MIT](https://github.com/mdribeiro/DeepCFD/blob/master/LICENSE)许可下提供，可免费用于学术研究和商业用途。
+DeepCFD 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
 
 
-#### vortex_shedding_MGN
+#### Vortex_shedding_MGN
 
 ##### 模型简介 
 
@@ -586,6 +599,12 @@ sh download_dataset.sh cylinder_flow
 
 ##### 训练 
 
+需要额外安装dgl和torchdata依赖包，请执行以下命令：
+```
+pip install http://112.11.119.99:18000/debug/dgl/dtk25.04-rc5/dgl-2.2.1%2Bdas.opt1.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl
+pip install "torchdata<=0.9.0"
+```
+
 此示例要求tensorflow库加载.tfrecord中的数据格式。安装时使用
 
 ```shell
@@ -600,27 +619,349 @@ python train.py
 
 **多卡训练**
 
-```bash
+```shell
 mpirun -np <num_GPUs> python train.py
+```
+若在 Docker 容器内运行，多GPU命令可能需加 `--allow-run-as-root`。
+
+torchrun启动多节点多卡训练：
+
+```shell
+torchrun --standalone --nnodes=<num_nodes> --nproc_per_node=<num_GPUs> train.py
+```
+
+如果在支持slurm作业调度系统的环境下进行跨节点并行训练，可以执行如下脚本：
+
+```shell
+sbatch slurm.sh
 ```
 
 **推理**
 
-```bash
+```shell
 python inference.py
 ```
-
 这将以 `.gif` 格式保存测试数据集的预测结果，文件存放在 `animations` 目录下。
 
-**多节点训练**
-
-```shell
-sbatch slurm脚本
-```
 
 ##### 超算互联网使用
 
 商品地址：https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=MODEL&id=1848650507239088129&resource=MODEL&keyword=meshgraphnet
+
+##### 许可证 
+
+Vortex_shedding_MGN 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
+
+
+#### Lagrangian_MGN
+##### 模型简介 
+这是一个基于粒子模拟的MeshGraphNet示例，基于[Learning to Simulate](https://sites.google.com/view/learning-to-simulate/)工作。它演示了如何使用图神经网络（GNN）模拟拉格朗日流体、固体和可变形材料。
+
+在本项目中，我们提供了一个基于拉格朗日网格的流体仿真示例。拉格朗日网格采用基于粒子的方法，其中顶点代表流体粒子，边则表示它们之间的相互作用。与欧拉网格（网格固定不变）相比，拉格朗日网格更加灵活，因为它不需要对领域进行网格划分或与边界对齐。
+
+因此，拉格朗日网格非常适合表示复杂的几何形状和自由边界问题，例如水花飞溅和物体碰撞。然而，拉格朗日仿真的一个缺点是通常需要设置更小的时间步长，以保持物理预测的有效性。
+
+
+##### 模型结构 
+该模型使用 MeshGraphNet 来捕捉流体系统的动力学。系统被表示为一个图结构，图中的顶点对应流体粒子，边表示粒子之间的相互作用。该模型为自回归模型，利用历史数据预测未来状态。顶点的输入特征包括当前位置、速度、节点类型（如流体、沙子、边界）以及历史速度。模型的输出是加速度，即当前速度与下一速度之差。速度和加速度均由位置序列导出，并归一化为标准高斯分布以保持一致性。
+
+为了计算效率，针对方形或立方域，我们不显式构建壁面节点，而是给每个内部粒子节点分配一个壁面特征，表示其与域边界的距离。对于系统维度为 d=2 或 d=3 的情况，特征按如下结构组织：
+
+- **节点特征**:
+  - 位置（维度为d）
+  - 历史速度（维度为 t×d），其中时间步数 t 可通过配置参数 data.num_history 设置
+  - 节点类型的独热编码（例如6种类型）
+  - 壁面特征（维度为 2×d）
+- **边特征**：位移（维度为d）、距离（维度为1）
+- **节点目标**：加速度（维度为d）
+
+我们根据预设的半径构建边，当两个粒子节点之间的距离小于该半径时建立连接。训练过程中，我们对时间序列进行打乱，并以批次形式训练，图结构在数据加载器中动态构建。推理时，预测结果通过迭代方式展开，并基于先前的预测动态构建新的图结构。壁面特征在此过程中在线计算。为了增强模型的鲁棒性，训练时会添加少量噪声。
+
+模型的编码器、处理器和解码器的隐藏维度均为128。编码器和解码器各包含两层隐藏层，处理器由十层消息传递层组成。以Water数据集为例，每个GPU使用的批量大小为20，处理器中的消息传递采用求和聚合方式。学习率设置为0.0001，并采用余弦退火调度进行衰减。这些超参数可通过命令行或配置文件进行调整。
+
+
+##### 数据集准备 
+对于这个例子，我们使用[DeepMind的粒子物理数据集](https://sites.google.com/view/learning-to-simulate).
+其中一些数据集包含基于粒子的流体飞溅和反弹模拟在盒子或立方体内，而其他人则使用沙子或粘稠物等材料。
+总共有17个数据集，其中一些如下：
+
+| Datasets     | Num Particles | Num Time Steps |    dt    | Ground Truth Simulator |
+|--------------|---------------|----------------|----------|------------------------|
+| Water-3D     | 14k           | 800            | 5ms      | SPH                    |
+| Water        | 2k            | 1000           | 2.5ms    | MPM                    |
+| WaterRamp    | 2.5k          | 600            | 2.5ms    | MPM                    |
+| Sand         | 2k            | 320            | 2.5ms    | MPM                    |
+| Goop         | 1.9k          | 400            | 2.5ms    | MPM                    |
+
+请参阅[原始论文]中的**B.1**节(https://arxiv.org/abs/2002.09405).
+
+要从DeepMind的仓库下载数据，请运行：
+
+```shell
+cd raw_dataset
+bash download_dataset.sh Water ./data/
+```
+其中，`Water`为数据集名称，  `./data/`为数据存储的目录
+##### 训练 
+
+需要额外安装dgl和torchdata依赖包，请执行以下命令：
+```
+pip install http://112.11.119.99:18000/debug/dgl/dtk25.04-rc5/dgl-2.2.1%2Bdas.opt1.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl
+pip install "torchdata<=0.9.0"
+```
+
+此示例需要使用`tensorflow`库加载`.tfrecord`格式的数据集，所以需要下载额外的tensorflow库
+
+```shell
+pip install "tensorflow<=2.17.1"
+```
+
+此示例使用[Hydra](https://hydra.cc/docs/intro/)用于[实验](https://hydra.cc/docs/patterns/configuring_experiments/)配置。Hydra提供了一种方便的方法来修改几乎任何实验参数，例如数据集设置、模型配置和优化器选项，通过命令行或配置文件。
+
+要查看完整脚本选项，请运行以下命令：
+
+```shell
+python train.py --help
+```
+
+如果遇到 Hydra 配置问题，可能会收到不太有帮助的错误信息。此时，可以设置环境变量 `HYDRA_FULL_ERROR=1`，以获取更详细的错误信息：
+```shell
+HYDRA_FULL_ERROR=1 python train.py ...
+```
+
+**单卡训练**
+
+以使用Water数据集训练模型为例，请运行：
+
+```shell
+python train.py +experiment=water data.data_dir=./data/Water resume_dir=./model/Water
+```
+**多卡训练**
+
+```shell
+mpirun -np <num_GPUs> --allow-run-as-root python train.py ...
+```
+若在 Docker 容器内运行，多GPU命令可能需加 `--allow-run-as-root`
+
+torchrun启动多节点多卡训练：
+
+```shell
+torchrun --standalone --nnodes=<num_nodes> --nproc_per_node=<num_GPUs> train.py  ...
+```
+如果在支持slurm作业调度系统的环境下进行跨节点并行训练，可以执行如下脚本：
+
+```shell
+sbatch slurm.sh
+```
+**推理**
+
+推理脚本 `inference.py` 也支持 Hydra 配置，确保训练和推理过程的一致性。
+
+模型训练完成后，运行以下命令：
+```shell
+python inference.py +experiment=water \
+    data.data_dir=./data/Water \
+    data.test.num_sequences=4 \
+    resume_dir=./model/water \
+    output=./result/water/inference
+```
+
+使用 `resume_dir` 参数指定模型检查点的位置。这会将测试数据集的预测结果保存为动画 `.gif` 文件，存放在 `./result/water/inference/animations` 目录下。
+
+脚本还会生成一个 `error.png` 文件，用于展示展开误差的可视化。结果可能类似于以下之一：
+
+<figure style="text-align: center;">
+  <img src="./image/lagrangian_meshgraphnet_multi.png" style="width:60%;" alt="" />
+  <figcaption><b></b> 预测结果可视化</figcaption>
+</figure>
+
+##### 许可证 
+
+Lagrangian_MGN 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
+
+#### Transolver-Car-Design
+##### 模型简介 
+这是一个用于预测汽车设计任务的模型，它用于预测驾驶汽车周围的风速和表面压力，以此来计算风阻系数。模型参照[Transolver](https://arxiv.org/abs/2402.02366) 中的开源模型代码进行构建。
+
+<figure style="text-align: center;">
+  <img src="./image/car_task.png" style="width:30%;" alt="" />
+  <figcaption><b></b> 汽车设计任务</figcaption>
+</figure>
+
+
+##### 模型结构 
+
+Transolver是一种基于物理感知令牌的Transformer PDE求解器，通过将网格点自适应划分为物理相关的切片，实现令牌级别的物理注意力计算，显著降低计算复杂度并提升几何泛化能力。其核心特点包括线性复杂度的高效注意力机制、对非结构化网格的天然适应性，以及在复杂物理场景和分布外条件下的强泛化性能。
+
+##### 数据集准备 
+
+实验数据由[AlfRANS](https://github.com/Extrality/AirfRANS)提供。您可以通过此[链接](https://data.isir.upmc.fr/extrality/NeurIPS_2022/Dataset.zip)直接下载（9.3GB），可以通过此通过此[链接](https://airfrans.readthedocs.io/en/latest/notes/introduction.html)查看数据集的一些描述。
+
+##### 训练 
+
+1. 需要额外安装torch_cluster依赖包，请执行以下命令：
+```
+pip install http://112.11.119.99:18000/debug/fastpt/das1.5/torch_cluster-1.6.3-cp310-cp310-manylinux_2_28_x86_64.whl
+```
+2. 训练和评估模型
+
+参数说明
+
+| 参数名             | 类型    | 默认值                         | 作用说明                                            |
+|--------------------|---------|-------------------------------|---------------------------------------------------|
+| `--data_dir`       | str     | `./dataset/mlcfd_data/training_data` | 训练数据所在目录路径，包含所有原始CFD数据文件。           |
+| `--preprocessed_save_dir`       | str     | `./dataset/mlcfd_data/preprocessed_data` | 预处理数据保存目录，用于存储处理后的训练/验证数据。        |
+| `--model_save_dir`       | str     | `./metrics` | 训练后的模型保存目录。        |
+| `--fold_id`        | int     | 0                             | 选择哪个param子文件夹作为测试/验证集。|
+| `--gpu`            | int     | 0                             | 指定使用的GPU编号，默认为0，若无GPU则使用CPU。           |
+| `--val_iter`       | int     | 10                            | 验证时每隔多少个训练迭代执行一次模型验证。                |
+| `--cfd_config_dir` | str     | `cfd/cfd_params.yaml`         | CFD仿真参数配置文件路径。                               |
+| `--cfd_model`      | str     | `Transolver`                  | 选择的CFD模型名称。                                    |
+| `--cfd_mesh`       | bool    | False                         | 是否使用CFD网格信息，启用后会使用网格相关特征。             |
+| `--r`              | float   | 0.2                           | 影响图神经网络邻域范围的半径参数。                       |
+| `--weight`         | float   | 0.5                           | 压力项损失的权重比例，默认0.5。                         |
+| `--lr`             | float   | 0.001                         | 模型训练时初始的学习率。                                   |
+| `--batch_size`     | int     | 1                             | 训练或验证时的批大小。                                 |
+| `--nb_epochs`      | int     | 200                           | 总训练轮数。                                          |
+| `--preprocessed`   | int     | 1                             | 是否使用预处理数据，1为使用，0为不使用。                 |
+| `--result_dir`  | str     | `./results`             | 推理结果保存的根目录，包括npy、vtk、vis等子目录。     |
+| `--save_vtk`     | bool    | False                   | 是否保存推理预测结果为VTK文件，便于后续可视化。         |
+| `--visualize`    | bool    | False                   | 是否基于VTK文件生成可视化图片，需配合`--save_vtk`使用。   |
+
+
+我们在文件夹`./scripts/`提供了运行的脚本，脚本中默认为单卡执行。您可以使用以下命令执行:
+
+**单卡训练**
+```shell
+bash scripts/Transolver.sh # for Training 
+bash scripts/Evaluation.sh # for Evaluation
+```
+**多卡训练**
+
+```shell
+mpirun -np <num_GPUs> --allow-run-as-root python main.py
+```
+若在 Docker 容器内运行，多GPU命令可能需加 `--allow-run-as-root`
+
+torchrun启动多节点多卡训练：
+
+```shell
+torchrun --standalone --nnodes=<num_nodes> --nproc_per_node=<num_GPUs> main.py
+```
+
+如果在支持slurm作业调度系统的环境下进行跨节点并行训练，可以执行如下脚本：
+
+```shell
+sbatch slurm.sh
+```
+
+注意: 您需要将参数 `--data_dir `和 `--preprocessed_save_dir `更改为数据集路径。这里的`data_dir`用于原始数据，`preprocessed_save_dir`则用于保存预处理后的数据。
+
+如果您已经下载或生成了预处理的数据，可以将`--preprocessed`更改为True以加快速度，不使用`--preprocessed`时默认为true。
+
+在推理时，加入`--save_vtk`选项可以将模型预测的结果保存为vtk文件（保存在results文件夹内），即可paraview中进行可视化。
+
+加入`--visualize`选项可以直接将模型预测的结果直接进行可视化展示，不过生成的图片为静态的，不能转换视角，这里更建议使用paraview。`--visualize`选项需与`--save_vtk`选项搭配使用。
+
+3.您也可以选择添加自己的模型。以下是说明：
+
+-在文件夹`./models/`下添加模型文件。
+
+-将模型配置添加到`./main.py`中。
+
+-在文件夹 `./scripts/`下添加脚本文件，并更改参数--model。
+##### 许可证 
+Transolver-Car-Design 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
+
+
+#### Transolver-Airfoil-Design
+##### 模型简介 
+这是一个用于翼型设计的模型，它用于在不同雷诺数和攻角条件下，估计二维翼型周围及表面的物理量。模型参照[Transolver](https://arxiv.org/abs/2402.02366) 中的开源模型代码进行构建。
+<figure style="text-align: center;">
+  <img src="./image/airfoil_task.png" style="width:30%;" alt="" />
+  <figcaption><b></b> 翼型设计任务</figcaption>
+</figure>
+
+
+##### 模型结构 
+
+Transolver是一种基于物理感知令牌的Transformer PDE求解器，通过将网格点自适应划分为物理相关的切片，实现令牌级别的物理注意力计算，显著降低计算复杂度并提升几何泛化能力。其核心特点包括线性复杂度的高效注意力机制、对非结构化网格的天然适应性，以及在复杂物理场景和分布外条件下的强泛化性能。
+
+##### 数据集准备 
+
+实验数据由[AlfRANS](https://github.com/Extrality/AirfRANS)提供。您可以通过此[链接](https://data.isir.upmc.fr/extrality/NeurIPS_2022/Dataset.zip)直接下载（9.3GB）。
+
+##### 训练 
+1. 需要额外安装torch_cluster依赖包，请执行以下命令：
+```
+pip install http://112.11.119.99:18000/debug/fastpt/das1.5/torch_cluster-1.6.3-cp310-cp310-manylinux_2_28_x86_64.whl
+pip install seaborn
+```
+2. 训练
+参数说明
+
+| 参数名              | 类型    | 默认值              | 作用说明                                                                                      |
+|---------------------|---------|--------------------|---------------------------------------------------------------------------------------------|
+| `--data_path`        | str     | `./dataset/Dataset`| 数据集路径。注意不要在路径末尾添加多余空格。                                                   |
+| `--save_path`        | str     | `./metrics`        | 模型及相关指标的保存路径。                                                                     |
+| `--result_path`      | str     | `./results`        | 预测结果保存路径。                                                                             |
+| `--model`            | str     | `Transolver`       | 选择训练的模型，可选项包括 Transolver, MLP, GraphSAGE, PointNet, GUNet。默认 Transolver。       |
+| `-n, --nmodel`       | int     | 1                  | 训练模型的数量，用于标准差估计。默认值为1。                                                    |
+| `-w, --weight`       | float   | 1                  | 表面损失项前的权重。默认值为1。                                                                |
+| `-t, --task`         | str     | `full`             | 训练任务类型，可选 "full"、"scarce"、"reynolds"、"aoa"。默认 "full"。                         |
+| `-s, --score`        | int     | 0                  | 是否在训练模型后直接进行推理评估，0表示不计算，非0表示计算。默认0。                             |
+| `--gpu`              | int     | 0                  | 指定使用的GPU编号，默认为0，如无GPU则使用CPU。                                                |
+| `-n_test`            | int     | 3                  | 进行推理的翼型数量，将从给定数据集中随机抽取。默认3个。                                         |
+
+我们在文件夹`./scripts/`提供了运行的脚本，脚本中默认为单卡执行。您可以使用以下命令执行:
+
+**单卡训练**
+
+```shell
+bash scripts/Transolver.sh # for Training Transolver
+bash scripts/Evaluation.sh # for Evaluation
+```
+**多卡训练**
+
+```shell
+mpirun -np <num_GPUs> --allow-run-as-root python main.py
+```
+若在 Docker 容器内运行，多GPU命令可能需加 `--allow-run-as-root`
+
+torchrun启动多节点多卡训练：
+
+```shell
+torchrun --standalone --nnodes=<num_nodes> --nproc_per_node=<num_GPUs> main.py
+```
+如果在支持slurm作业调度系统的环境下进行跨节点并行训练，可以执行如下脚本：
+
+```shell
+sbatch slurm.sh
+```
+
+注意：您需要将参数`--my_path`更改为数据集路径。`-model`参数可以选择模型，本项目中共支持5个模型Transolver, MLP, GraphSAGE, PointNet, GUNet。可以同时训练多个模型，但是建议一次只训练一个模型。
+
+3. 使用不同设置测试模型。此基准支持四种类型的设置。
+
+| Settings                                     | Argument      |
+| -------------------------------------------- | ------------- |
+| Use full data                                | `-t full`     |
+| Use scarce data                              | `-t scarce`   |
+| Test on out-of-distribution Reynolds         | `-t reynolds` |
+| Test on out-of-distribution Angle of Attacks | `-t aoa`      |
+
+4. 您也可以选择添加自己的模型。以下是说明：
+
+-在文件夹`./models/`下添加模型文件。
+
+-在`./params.yaml`中添加模型参数详细信息。
+
+-将模型配置添加到`./main.py`中。
+
+-在文件夹 `./scripts/`下添加脚本文件，并更改参数--model。
+
+##### 许可证 
+Transolver-Airfoil-Design 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
 #### CFDbench
 
@@ -973,7 +1314,7 @@ Onescience智能体目前使用了两个基座模型，Qwen2.5-7B-instuct和Qwen
 
 7B模型部署
 
-```bash
+```shell
 conda activate vllm
 source env_dtk25.04
 python -m vllm.entrypoints.openai.api_server --model "/work/home/onescience2025/.cache/modelscope/hub/Qwen/Qwen2.5-7B-Instruct" --served-model-name "qwen7B"
@@ -981,7 +1322,7 @@ python -m vllm.entrypoints.openai.api_server --model "/work/home/onescience2025/
 
 32B模型部署
 
-```bash
+```shell
 conda activate vllm
 source env_dtk25.04
 python -m vllm.entrypoints.openai.api_server --model "/work/home/onescience2025/deepseek/qwen3" --served-model-name "qwen3_32B" --tensor-parallel-size 4
