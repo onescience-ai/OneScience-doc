@@ -494,12 +494,11 @@ Protenix 项目（包括代码和模型参数）在[Apache 2.0](https://github.c
 此项目的数据集可以使用以此链接[下载](https://zenodo.org/record/3666056/files/DeepCFD.zip?download=1)。该文件夹包含文件 dataX 和 dataY，其中第一个文件提供了981个管道流样本的几何输入信息，而dataY文件则提供了这些样本的真实CFD解，包括使用simpleFOAM求解器得到的速度（Ux和Uy）场和压力（p）场。图1详细描述了每个文件的结构。
 
 该数据集中的数据使用 OpenFOAM 求得。数据集有两个文件 dataX 和 dataY。dataX 包含 981 个通道流样本几何形状的输入信息，dataY 包含对应的 OpenFOAM 求解结果。dataX 和 dataY 都具有相同的维度（Ns，Nc，Nx，Ny），其中第一轴是样本数（Ns），第二轴是通道数（Nc），第三和第四轴分别是 x 和 y 中的元素数量（Nx 和 Ny）。在输入数据 dataX 中，第一通道是计算域中障碍物的SDF（Signed distance function），第二通道是流动区域的标签，第三通道是计算域边界的 SDF。在输出数据 dataY 中，第一个通道是水平速度分量（Ux），第二个通道是垂直速度分量（Uy），第三个通道是流体压强（p）。
-
-<figure style="text-align: center;">
-  <img src="./image/DeepCFD_DataStruct.png" style="width:60%;" alt="" />
-  <figcaption><b></b> DeepCFD toy dataset structure</figcaption>
-</figure>
-
+<p align="center">
+<img src="./image/DeepCFD_DataStruct.png" height = "400" alt="" align=center />
+<br><br>
+<b></b> DeepCFD 数据集结构
+</p>
 
 用户也可以添加自己的数据集用于训练和推理。
 
@@ -681,9 +680,7 @@ Vortex_shedding_MGN 项目（包括代码和模型参数）在[Apache 2.0](https
 
 
 ##### 数据集准备 
-对于这个例子，我们使用[DeepMind的粒子物理数据集](https://sites.google.com/view/learning-to-simulate).
-其中一些数据集包含基于粒子的流体飞溅和反弹模拟在盒子或立方体内，而其他人则使用沙子或粘稠物等材料。
-总共有17个数据集，其中一些如下：
+对于这个例子，我们使用[DeepMind的粒子物理数据集](https://sites.google.com/view/learning-to-simulate).其中一些数据集包含基于粒子的流体飞溅和反弹模拟在盒子或立方体内，而其他人则使用沙子或粘稠物等材料。总共有17个数据集，其中一些如下：
 
 | Datasets     | Num Particles | Num Time Steps |    dt    | Ground Truth Simulator |
 |--------------|---------------|----------------|----------|------------------------|
@@ -770,10 +767,11 @@ python inference.py +experiment=water \
 
 脚本还会生成一个 `error.png` 文件，用于展示展开误差的可视化。结果可能类似于以下之一：
 
-<figure style="text-align: center;">
-  <img src="./image/lagrangian_meshgraphnet_multi.png" style="width:60%;" alt="" />
-  <figcaption><b></b> 预测结果可视化</figcaption>
-</figure>
+<p align="center">
+<img src="./image/lagrangian_meshgraphnet_multi.png" height = "350" alt="" align=center />
+<br><br>
+<b></b> 预测结果可视化
+</p>
 
 ##### 许可证 
 
@@ -783,11 +781,11 @@ Lagrangian_MGN 项目（包括代码和模型参数）在[Apache 2.0](https://gi
 ##### 模型简介 
 这是一个用于预测汽车设计任务的模型，它用于预测驾驶汽车周围的风速和表面压力，以此来计算风阻系数。模型参照[Transolver](https://arxiv.org/abs/2402.02366) 中的开源模型代码进行构建。
 
-<figure style="text-align: center;">
-  <img src="./image/car_task.png" style="width:30%;" alt="" />
-  <figcaption><b></b> 汽车设计任务</figcaption>
-</figure>
-
+<p align="center">
+<img src="./image/car_task.png" height = "250" alt="" align=center />
+<br><br>
+<b></b> 汽车设计任务
+</p>
 
 ##### 模型结构 
 
@@ -877,11 +875,13 @@ Transolver-Car-Design 项目（包括代码和模型参数）在[Apache 2.0](htt
 #### Transolver-Airfoil-Design
 ##### 模型简介 
 这是一个用于翼型设计的模型，它用于在不同雷诺数和攻角条件下，估计二维翼型周围及表面的物理量。模型参照[Transolver](https://arxiv.org/abs/2402.02366) 中的开源模型代码进行构建。
-<figure style="text-align: center;">
-  <img src="./image/airfoil_task.png" style="width:30%;" alt="" />
-  <figcaption><b></b> 翼型设计任务</figcaption>
-</figure>
 
+
+<p align="center">
+<img src="./image/airfoil_task.png" height = "220" alt="" align=center />
+<br><br>
+<b></b> 翼型设计任务
+</p>
 
 ##### 模型结构 
 
@@ -898,6 +898,7 @@ pip install http://112.11.119.99:18000/debug/fastpt/das1.5/torch_cluster-1.6.3-c
 pip install seaborn
 ```
 2. 训练
+
 参数说明
 
 | 参数名              | 类型    | 默认值              | 作用说明                                                                                      |
