@@ -417,9 +417,11 @@ torchrun --nnodes=1 --nproc_per_node=$nproc_per_node --master_port=25003 ./runne
 
 slurm提交
 
-```
+```shell
 sbatch  slurm脚本
 ```
+
+
 
 
 
@@ -1024,14 +1026,14 @@ Transolver-Airfoil-Design 项目（包括代码和模型参数）在[Apache 2.0]
 
 弹性模量 E 为5Pa，泊松比 μ 为 0.3。正方形边长为 1m，圆的圆心在（0，0）处，半径为 0.2m，在正方形板的右侧施加大小为 q=sin（y*π/2）的分布力。
 
-<figure style="text-align: center;">
-  <img src="../../../doc/plane.png" style="width:40%;" alt="" />
-  <figcaption><b>图 1.</b> 缺陷板结构图。</figcaption>
-</figure>
-
+<p align="center">
+<img src="./image/plane.png" height = "250" alt="" align=center />
+<br><br>
+<b></b> 缺陷板结构图
+</p>
 
 应力边界条件为：
-\[
+$$
 \begin{cases}
 \sigma_{xx}(1,y) = \sin\left(\frac{\pi}{2} \times y\right) \\
 \sigma_{xy}(x,0) = 0 \\
@@ -1040,29 +1042,29 @@ Transolver-Airfoil-Design 项目（包括代码和模型参数）在[Apache 2.0]
 \sigma_{xy}(x,1) = 0 \\
 \sigma_{yy}(x,1) = 0
 \end{cases}
-\]
-
+$$
 弧线应力边界条件为：
-\[
+$$
 \begin{cases}
 \sigma_{xx} n_x + \sigma_{xy} n_y = 0 \\
 \sigma_{xy} n_x + \sigma_{yy} n_y = 0
 \end{cases}
-\]
+$$
+其中，$n_x$ 和 $n_y$ 分别是弧线法向量与 $x$, $y$ 轴线的余弦值。
+
 其中，$n_x$ 和 $n_y$ 分别是弧线法向量与 $x$, $y$ 轴线的余弦值。
 
 位移边界条件为：
-\[
+$$
 \begin{cases}
 u_x(0,y) = 0 \\
 u_y(x,0) = 0
 \end{cases}
-\]
-
+$$
 施加在右侧的分布载荷为：
-\[
+$$
 q = \sin\left(\frac{\pi}{2} \times y \right)
-\]
+$$
 
 
 ##### 模型结构
@@ -1087,10 +1089,6 @@ python Train.py
 ```shell
 python Inference.py 
 ```
-
-
-
-#### 
 
 
 
