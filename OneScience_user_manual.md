@@ -552,7 +552,7 @@ python inference.py
 
 ##### 超算互联网使用
 
-商品地址：https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=MODEL&id=1869646180991709186&resource=MODEL&keyword=deepcfd
+商品地址：[商品详情](https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=MODEL&id=1869646180991709186&resource=MODEL&keyword=deepcfd)
 
 ##### 许可证 
 
@@ -600,10 +600,15 @@ sh download_dataset.sh cylinder_flow
 
 ##### 训练 
 
-需要额外安装dgl和torchdata依赖包，请执行以下命令：
-```
+需要额外安装dgl依赖包，请执行以下命令：
+```shell
 pip install http://112.11.119.99:18000/debug/dgl/dtk25.04-rc5/dgl-2.2.1%2Bdas.opt1.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl
-pip install "torchdata<=0.9.0"
+```
+
+非DCU环境请执行以下命令安装dgl依赖包
+
+```shell
+pip install dgl
 ```
 
 此示例要求tensorflow库加载.tfrecord中的数据格式。安装时使用
@@ -647,7 +652,7 @@ python inference.py
 
 ##### 超算互联网使用
 
-商品地址：https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=MODEL&id=1848650507239088129&resource=MODEL&keyword=meshgraphnet
+商品地址：[商品详情](https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=MODEL&id=1848650507239088129&resource=MODEL&keyword=meshgraphnet)
 
 ##### 许可证 
 
@@ -703,10 +708,15 @@ bash download_dataset.sh Water ./data/
 其中，`Water`为数据集名称，  `./data/`为数据存储的目录
 ##### 训练 
 
-需要额外安装dgl和torchdata依赖包，请执行以下命令：
-```
+需要额外安装dgl依赖包，请执行以下命令：
+```shell
 pip install http://112.11.119.99:18000/debug/dgl/dtk25.04-rc5/dgl-2.2.1%2Bdas.opt1.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl
-pip install "torchdata<=0.9.0"
+```
+
+非DCU环境请执行以下命令安装dgl依赖包
+
+```shell
+pip install dgl
 ```
 
 此示例需要使用`tensorflow`库加载`.tfrecord`格式的数据集，所以需要下载额外的tensorflow库
@@ -800,9 +810,15 @@ Transolver是一种基于物理感知令牌的Transformer PDE求解器，通过�
 ##### 训练 
 
 1. 需要额外安装torch_cluster依赖包，请执行以下命令：
-```
+```shell
 pip install http://112.11.119.99:18000/debug/fastpt/das1.5/torch_cluster-1.6.3-cp310-cp310-manylinux_2_28_x86_64.whl
 ```
+​	非DCU环境请执行以下命令安装torch_cluster依赖包
+
+```shell
+pip install torch_cluster
+```
+
 2. 训练和评估模型
 
 参数说明
@@ -970,13 +986,153 @@ Transolver-Airfoil-Design 项目（包括代码和模型参数）在[Apache 2.0]
 
 ##### 模型简介 
 
+
+CFDBench 是一个用于评估在具有各种边界条件、物理特性和域几何形状的流体动力学中机器学习方法的大规模基准。它由计算流体动力学（CFD）中的四个经典问题组成，具有许多不同的操作参数，使其非常适合测试替代模型的推理时间泛化能力。这种泛化能力对于在将替代模型应用于新问题时避免昂贵的重新训练至关重要。模型参照[CFDBench ](https://arxiv.org/abs/2310.05963) 中的开源模型代码进行构建。
+
+<p align="center">
+<img src="./image/flow-examples.png" height = "140" alt="" align=center />
+<br><br>
+<b></b> 
+</p>
+
 ##### 模型结构 
+
+
+模型的基本类型是自回归和非自回归：
+
+- 自回归模型:
+    - Auto-FFN
+    - Auto-DeepONet
+    - Auto-EDeepONet
+    - Auto-DeepONetCNN
+    - ResNet
+    - U-Net
+    - FNO
+- 非自回归模型
+    - FFN
+    - DeepONet
+
+- 自回归:
+  - 预测方式：逐步迭代预测，基于前一时刻流场 u(t−Δt) 预测下一时刻 u(t)，类似传统数值方法的时间步进。
+  - 灵活性限制：输入输出需网格化表示，可能丢失流场尖锐变化区域的信息。
+  - 误差积累：多步预测时误差显著积累（管流问题中15步内误差增长1000倍）。
+  - 计算效率：单步推理快（约5–10ms），但多步预测需逐步计算，整体较慢；模型参数量大（如FNO达118万参数）。
+  - 适用场景：在无源项（如重力）问题（空腔流）或周期性流动（圆柱绕流涡街）表现较好。
+- 非自回归
+  - 预测方式：直接预测任意时空点 (x,y,t) 的值，无需时间迭代。
+  - 灵活性优势：网格无关性（可在任意位置输出），适用于复杂几何域问题。
+  - 误差稳定性：多步预测误差不积累，但单步绝对误差通常高于自回归模型。
+  - 计算效率：训练参数量少（如DeepONet仅14万参数），但单点查询效率低；整体长时预测更快。
+  - 适用场景：在流场变化平缓的问题（空腔流、坝流）表现较好，但在管流和圆柱绕流中收敛困难。
+
+<p align="center">
+<img src="./image/input-output-overview.png" height = "300" alt="" align=center />
+<br><br>
+<b></b>自回归和非自回归模型示意图 
+</p>
 
 ##### 数据集准备 
 
+数据集中包括的四个流动问题，
+
+- `cavity`: 顶盖驱动方腔流
+- `tube`: 管道流动
+- `dam`: 坝流
+- `cylinder`: 圆柱扰流
+
+对于每个问题，我们生成具有不同操作参数的流动，这是我们用来指三种条件的组合的术语：(1)边界BC，(2)流体物理性质(PROP)，和(3)场的几何形状(GEO)。每种运行参数对应一个子集。在每个子集中，相应的操作条件是变化的，而其他参数保持不变。数据使用npy文件存储，是NumPy 使用的标准二进制文件格式。每组数据下包含u.npy和v.npy以及一个json文件（用于描述这组数据对应的物理条件）
+
+用数值算法生成数据后，将其插值到64x64的网格中，插值前的原始数据非常大。下面的链接是插值数据：
+
+插值数据 (~13.4GB):
+
+- [HuggingFace](https://huggingface.co/datasets/chen-yingfa/CFDBench)
+
+原始数据 (~460GB):
+
+- [HuggingFace](https://huggingface.co/datasets/chen-yingfa/CFDBench-raw)
+- [Baidu Drive (百度网盘)](https://pan.baidu.com/s/1p0q60cv2hFZ7UcIf3XKSaw?pwd=cfd4) (提取码: cfd4)
+
+将下载的数据移动到`data`目录中，如下所示
+
+```
+▼ data/
+    ▼ cavity/
+        ▼ bc/
+        ▼ geo/
+        ▼ prop/
+    ► tube/
+    ► dam/
+    ► cylinder/
+args.py
+train_auto.py
+train.py
+README.md
+```
+
 ##### 训练 
 
+**单卡训练**
+
+运行`train.py`或`train_auto.py`分别训练非自回归或自回归模型。使用`--model`指定模型，它必须是以下之一：
+
+Model | Value for `--model` | Script
+--- | --- | ---
+Non-autoregrssive FFN | `ffn` | `train.py`
+Non-autoregressive DeepONet | `deeponet` | `train.py`
+Autoregressive Auto-FFN | `auto_ffn` | `train_auto.py`
+Autoregressive Auto-DeepONet | `auto_deeponet` | `train_auto.py`
+Autoregressive Auto-EDeepONet | `auto_edeeponet` | `train_auto.py`
+Autoregressive Auto-DeepONetCNN | `auto_deeponet_cnn` | `train_auto.py`
+Autoregressive ResNet | `resnet` | `train_auto.py`
+Autoregressive U-Net | `unet` | `train_auto.py`
+Autoregressive FNO | `fno` | `train_auto.py`
+
+例如，使用FNO模型模拟方腔流子集中的所有子集：
+```bash
+python train_auto.py --model fno --data_name cavity_prop_bc_geo
+```
+使用DeepONet模型模拟坝流中的 PROP + GEO 子集：
+
+```bash
+python train.py --model deeponet --data_name dam_prop_geo
+```
+默认情况下，结果将保存到`./result/`目录，但可以使用`--output_dir`参数进行自定义。
+
+**多卡训练：**
+
+```shell
+mpirun -np <num_GPUs> --allow-run-as-root python train_auto.py --model unet --data_name tube_prop_bc_geo
+```
+若在 Docker 容器内运行，多GPU命令可能需加 `--allow-run-as-root`。
+
+torchrun启动多节点多卡训练：
+
+```bash
+torchrun --standalone --nnodes=<num_nodes> --nproc_per_node=<num_GPUs> train_auto.py ...
+```
+
+如果在支持slurm作业调度系统的环境下进行跨节点并行训练，可以执行如下脚本：
+
+```bash
+sbatch slurm.sh
+```
+
+如需更多选项，如模型超参数，请运行`python train.py -h`或`python train_auto.py -h`。
+
+注：在cylinder数据集中使用自回归模型训练时，会生成当前目录下生成dataset目录，用于存储预处理后的数据，这样在使用其他模型时能直接读取。
+
+**推理**
+
+运行`train.py` 或 `train_auto.py`时使用`--mode test`参数
+
+##### 超算互联网使用
+
+商品地址：[商品详情](https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=MODEL&shopId=1846026866430099458&id=1879791455967301633&resource=MODEL&keyword=cfdbench)
+
 ##### 许可证 
+
+CFDbench 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
 #### BENO
 
@@ -994,25 +1150,173 @@ Transolver-Airfoil-Design 项目（包括代码和模型参数）在[Apache 2.0]
 
 ##### 模型简介 
 
+这是一个求解PDE的模型集，包括8个微分方程的神经网络模型。模型参照[PDENNEval](https://www.ijcai.org/proceedings/2024/573) 中的开源模型代码进行构建。
+
 ##### 模型结构 
+
+PDENNEval 对 8 种用于偏微分方程（PDE）的神经网络（NN）方法进行了全面和系统的评估，其中包括 2 种基于函数学习的神经网络方法： [PINN](https://www.sciencedirect.com/science/article/abs/pii/S0021999118307125), [WAN](https://arxiv.org/abs/1907.08272) 以及 6 种基于算子学习的神经网络方法： [U-Net](https://arxiv.org/abs/1505.04597), [MPNN](https://arxiv.org/abs/2202.03376), [FNO](https://arxiv.org/abs/2010.08895), [DeepONet](https://arxiv.org/abs/1910.03193), [PINO](https://arxiv.org/abs/2111.03794), [U-NO](https://arxiv.org/abs/2204.11127). 在这个代码库中，我们提供了所有评估方法的代码参考。
 
 ##### 数据集准备 
 
+我们评估中使用的数据来自两个来源： [PDEBench](https://arxiv.org/abs/2210.07182) 和自生成的数据。
+
+PDEBench 提供了涵盖广泛偏微分方程（PDE）的大规模数据集。可以从 [DaRUS 数据库](https://darus.uni-stuttgart.de/dataset.xhtml?persistentId=doi:10.18419/darus-2986) 下载这些数据集。我们工作中使用的数据文件如下：
+
+| PDE | 文件名 | 文件大小 | 
+| :--- | :---: | :---: |
+| 1D Advection | 1D_Advection_Sols_beta0.1.hdf5 | 7.7G |
+| 1D Diffusion-Reaction | ReacDiff_Nu0.5_Rho1.0.hdf5 | 3.9G | 
+| 1D Burgers| 1D_Burgers_Sols_Nu0.001.hdf5 | 7.7G |
+| 1D Diffusion-Sorption | 1D_diff-sorp_NA_NA.h5 | 4.0G |
+| 1D Compressible NS | 1D_CFD_Rand_Eta0.1_Zeta0.1_periodic_Train.hdf5 | 12G | 
+| 2D Compressible NS | 2D_CFD_Rand_M0.1_Eta0.1_Zeta0.1_periodic_128_Train.hdf5 | 52G | 
+| 2D Darcy Flow | 2D_DarcyFlow_beta1.0_Train.hdf5 | 1.3G |
+| 2D Shallow Water | 2D_rdb_NA_NA.h5 | 6.2G |
+| 3D Compressible NS | 3D_CFD_Rand_M1.0_Eta1e-08_Zeta1e-08 _periodic_Train.hdf5 | 83G |
+
+自生成数据
+
+| PDE | 文件大小 | 下载链接 | 
+| :--- | :--- | :---: |
+| 1D Allen-Cahn 方程 | 3.9G | [链接](http://aisccc.cn/database/data-details?id=52&type=resource) |
+| 1D Cahn-Hilliard 方程 | 3.9G | [链接](http://aisccc.cn/database/data-details?id=48&type=resource) | 
+| 2D Allen-Cahn 方程 | 6.2G | [链接](http://aisccc.cn/database/data-details?id=56&type=resource) |
+| 2D Black-Scholes-Barenblatt 方程 | 6.2G | [链接](http://aisccc.cn/database/data-details?id=53&type=resource) |
+| 3D Euler 方程 | 83G | [链接](http://aisccc.cn/database/data-details?id=54&type=resource) | 
+| 3D Maxwell 方程 | 5.9G | [链接](http://aisccc.cn/database/data-details?id=55&type=resource) |
+
 ##### 训练 
 
+具体的代码保存在 `src` 目录下。各方法的相关代码文件和详细指南保存在以方法名命名的子目录中。
+
+以DeepONet为例：
+
+训练
+
+1. 检查配置文件中的以下参数：
+    1. `file_name` 和 `saved_folder` 路径是否正确；
+    2. `if_training` 是否为 `True`；
+2. 设置训练超参数，如学习率、批大小等。可以使用我们提供的默认值；
+3. 运行命令：
+```bash
+CUDA_VISIBLE_DEVICES=0 python train.py ./configs/${config_filename}
+# 示例：CUDA_VISIBLE_DEVICES=0 python train.py ./config/config_2D_Darcy_Flow.yaml
+```
+
+继续训练
+
+1. 修改配置文件：
+    1. 确保 `if_training` 为 `True`；
+    2. 设置 `continue_training` 为 `True`；
+    3. 将 `model_path` 设置为重新训练所用的检查点路径；
+2. 运行命令：
+```bash
+CUDA_VISIBLE_DEVICES=0 python train.py ./config/${config_filename}
+```
+
+测试
+
+1. 修改配置文件：
+    1. 将 `if_training` 设置为 `False`；
+    2. 将 `model_path` 设置为待评估模型的检查点路径；
+2. 运行命令：
+```bash
+CUDA_VISIBLE_DEVICES=0 python train.py ./config/${config_filename}
+```
+
+##### 超算互联网使用
+
+商品地址：[商品详情](https://www.scnet.cn/ui/mall/detail/goods?type=software&shopId=1846026866430099458&common1=MODEL&id=1871162040368062465&resource=MODEL)
+
 ##### 许可证 
+
+PDENNEval 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途
 
 #### Pinnsformer
 
 ##### 模型简介 
 
+物理信息神经网络（PINNs）作为一种有潜力的深度学习框架，已崭露头角，用于近似求解偏微分方程（PDEs）的数值解。然而，传统的基于多层感知（MLP）的PINNs忽视了实际物理系统中固有的重要时间依赖性，因此无法全局传播初始条件约束，并在不同场景下准确捕捉真实解。PINNsFormer通过利用多头注意力机制来捕捉时间依赖性，从而能够更准确地近似PDE解。PINNsFormer将点式输入转换为伪序列，并用序列损失取代点式PINNs损失。模型参照[PDENNEval](https://arxiv.org/abs/2307.11833) 中的开源模型代码进行构建。
+
 ##### 模型结构 
+
+项目中涉及到了多个模型的对比，下面是代码中提到的各个关键词的具体描述和参考文献：
+
+PINNsFormer：[PINNsFormer]((https://arxiv.org/abs/2307.11833))结合了Transformer的注意力机制优势和专门设计的时空嵌入方法，实现了在物理信息神经网络中的高效且准确的时空依赖建模。
+
+PINN：[经典的PINN](https://arxiv.org/abs/1711.10561)方法通过将物理方程作为损失函数直接融入神经网络训练，实现了数据驱动与物理约束的结合，但通常依赖简单的前馈网络结构，难以高效捕捉复杂的时空依赖关系。
+
+QRes：[QRes（quadratic residual networks）](https://doi.org/10.1137/1.9781611976700.76)模型通过在每层神经元中引入二次残差非线性，有效提升了网络的表达能力和参数效率，实现了较普通深度神经网络更快的收敛速度和更优的偏微分方程正逆问题求解性能。
+
+FLS：[FLS（First-Layer Sine）](https://doi.org/10.1109/TAI.2022.3192362)通过在PINN中对输入进行正弦映射，显著增强了输入梯度的多样性，有效避免PINN训练中常见的局部极小值困境，实现了对高频物理模式的更好拟合和更稳定的收敛。
+
+NTK：[NTK（Neural Tangent Kernel）](https://doi.org/10.1016/j.jcp.2021.110768)方法通过分析PINNs在无限宽度极限下的训练动力学，揭示了不同损失项收敛速度差异，并提出基于NTK特征值的自适应梯度下降算法，有效提升了训练收敛的稳定性和效率。
 
 ##### 数据集准备 
 
+我们有四种场景用于求解偏微分方程（PDEs），每个场景都包括四种不同的模型构建方法的比较。
+
+我们为一维反应方程、一维波动方程、对流方程和纳维-斯托克斯方程提供了相应的`Notebook`。这些演示包含了训练、测试以及获取真实数据的所有代码。
+
+在1d_reaction目录中，针对一维反应方程，我们提供了pinnsformer方法和其他三种方法的训练，测试和可视化结果做对比。
+
+在1d_wave目录中，针对一维波动方程，我们提供了pinnsformer方法和其他三种方法的训练，测试和可视化结果做对比。
+
+在convection目录中，针对对流方程，我们提供了pinnsformer方法和其他三种方法的训练，测试和可视化结果做对比。
+
+在navier_stokes目录中，针对纳维-斯托克斯方程，我们提供了pinnsformer方法和其他三种方法的训练，测试和可视化结果做对比。
+
+下面是对流方程和纳维-斯托克斯方程所需要数据集，用于读取初始状态和作为真实值对比：
+
+[Baidu Drive (百度网盘)](https://pan.baidu.com/s/1pM4ICc6FJX5pLF7WEoozxQ?pwd=5gha) (提取码: 5gha)
+
+下载完数据放入对应的文件夹即可。
+
 ##### 训练 
 
-##### 许可证
+以一维反应方程为例，其目录结构如下：
+```
+project_root/
+└── 1d_reaction/                    
+    │
+    ├── notebook/                   # Jupyter笔记本，用于交互式训练测试与可视化
+    │   ├── 1d_reaction_pinnsformer.ipynb  # PINNsFormer方法的训练测试演示
+    │   ├── 1d_reaction_pinns.ipynb        # 经典PINN方法演示
+    │   ├── 1d_reaction_fls.ipynb          # FLS方法演示
+    │   ├── 1d_reaction_qres.ipynb         # QRes方法演示
+    │
+    │
+    ├── 1d_reaction_pinnsformer.py  # PINNsFormer模型训练和预测代码
+    ├── 1d_reaction_pinns.py        # 经典PINN模型训练和预测代码
+    ├── 1d_reaction_fls.py          # FLS模型训练和预测代码
+    ├── 1d_reaction_qres.py         # QRes模型训练和预测代码
+
+```
+PINNsFormer模型训练和预测：
+```bash
+python 1d_reaction_pinnsformer.py
+```
+经典PINN模型训练和预测：
+```bash
+python 1d_reaction_pinns.py
+```
+FLS模型训练和预测：
+```bash
+python 1d_reaction_fls.py
+```
+QRes模型训练和预测：
+```bash
+python 1d_reaction_qres.py
+```
+训练完成后会在当前目录下生成`model`文件夹和`result`文件夹，分别用于存储训练好的模型和可视化的预测结果。
+
+##### 超算互联网使用
+
+商品地址：[商品详情]([商品详情](https://www.scnet.cn/ui/mall/detail/goods?type=software&shopId=1846026866430099458&common1=MODEL&id=1870355331497668610&resource=MODEL))
+
+##### 许可证 
+
+PDENNEval 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途
 
 ### 固体力学（AI for Solid）
 
