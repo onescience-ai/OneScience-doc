@@ -440,6 +440,137 @@ Pangu_weather项目（包括代码和模型参数）在[Apache 2.0](https://gith
 
 
 
+#### ERA5数据使用(内部看，后续可能会删除此部分后，增加到每个模型对应部分)
+
+##### 数据简介
+
+ERA5数据是气象海洋领域AI大模型常用的数据来源，包含陆地、大气等多气压下的多变量，如10米风、不同气压等温度等。
+
+现有方法通常为每个模型(用户)准备一份train/val/test数据供模型训练、推理使用，该方法虽然易读取，但会产生重复存储以及扩展性差等问题，例如想增加使用的变量或增加数据的时间分辨率需要重新制作数据集。
+
+本方法提供的数据读取方式针对原有data_loader方法内部进行修改，但整个Dataset类几乎不做改变，使用户可以几乎不改动原始train.py方法即可读取与原方法相同的数据，且扩展性强，支持时间分辨率修改及变量增加。
+
+##### 整体流程
+
+数据维护端：整理数据，按格式存储，维护metadata.json
+
+用户端：在config中指定所需时间分辨率、所需通道等参数，运行对应文件获取可用数据，然后训练。
+
+下面详细介绍用户端和数据维护端相较以前需额外做的操作。
+
+##### 模型调用
+
+用户需在config中指定所需时间分辨率time_res及所使用的变量，以及训练、验证、测试的比例(默认6：2：2)。
+
+其中，陆地变量直接命名，大气变量需要在最后添加”_气压“，例如：
+
+```
+channels:  ['10m_u_component_of_wind', '10m_v_component_of_wind', 
+'geopotential_1000', 'geopotential_925', 'geopotential_850', 'geopotential_700', 'geopotential_600', 'geopotential_500',
+'specific_humidity_1000', 'specific_humidity_925', 'specific_humidity_850', 'specific_humidity_700', 'specific_humidity_600']
+```
+
+在模型目录内，提供build_data_manifest.py，用户需先运行该文件获取可用数据，默认config中train:val:test的比例是6：2：2，也可以自行修改，该文件会在模型目录内产生一个可用数据的usable_samples.json文件，用于后续数据读取调用。
+
+
+
+##### 数据存储
+
+build_data_manifest.py读取的是metadata.json，该文件由数据维护端提供，后面介绍。
+
+数据存储方式为：年份/变量.h5
+
+其中，陆地变量直接命名，例如10m_v_component_of_wind.h5，大气变量需在后面添加气压，例如temperature_700.h5, temperature_600.h5
+
+需要保证：
+
+同年内所有变量的时间分辨率统一，不同年份可以不同；
+
+定时维护metadata.json
+
+metadata.json内包含下述内容：
+
+{
+
+”年“：
+
+​	{
+
+​	”时间分辨率“：X
+
+​	”变量“：[
+
+​			"var1",
+
+​			"var2",
+
+​			...
+
+​			"varn"
+
+​			]
+
+​	}
+
+}
+
+主要涵盖每个年份的基本信息
+
+通过get_metadata.py获取json信息，定期维护即可，运行速度较快，同时该方法能够自动检测同年数据时间分辨率是否相同(但时间分辨率需要在生成时尽可能确保一致，此处仅作检测，不做修正)，该文件最好与ERA5数据同目录，否则需要手动改数据目录。
+
+```
+import os
+import json
+import h5py
+import calendar
+
+def generate_metadata(root_dir, output_file='metadata.json'):
+    metadata = {}
+
+    for year_name in sorted(os.listdir(root_dir)):
+        year_path = os.path.join(root_dir, year_name)
+        if not os.path.isdir(year_path) or not year_name.isdigit():
+            continue
+
+        year = int(year_name)
+        days = 366 if calendar.isleap(year) else 365
+
+        M_values = []
+        variables = []
+
+        for fname in os.listdir(year_path):
+            if not fname.endswith('.h5'):
+                continue
+            fpath = os.path.join(year_path, fname)
+
+            with h5py.File(fpath, 'r') as f:
+                M = f['fields'].shape[0]
+                M_values.append(M)
+                variables.append(os.path.splitext(fname)[0])
+
+        # Double check: all M must be same
+        if len(set(M_values)) != 1:
+            raise ValueError(f"Inconsistent M in year {year}: {M_values}")
+
+        M = M_values[0]
+        time_resolution_hours = round(days * 24 / M)
+
+        metadata[year_name] = {
+            "time_resolution_hours": time_resolution_hours,
+            "variables": sorted(variables)
+        }
+
+    with open(output_file, 'w') as f:
+        json.dump(metadata, f, indent=2)
+
+    print(f"? Metadata saved to {output_file}")
+
+# Example usage
+generate_metadata('.')
+```
+
+
+
 ## 生命科学 （AI for Life）
 
 #### Protenix
