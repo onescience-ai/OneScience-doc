@@ -5,7 +5,6 @@
 
 
 
-
 ![logo](./image/logo1-256x256.png)
 
 <div style="text-align: center;">
@@ -181,7 +180,7 @@ OceanCast 可准确预测高分辨率、快速时间尺度变量，例如海浪�
 
 数据集目录 =  {集群数据集目录}/oceancast/data” 
 
-先通过"python data_preprocess.py"进行数据预处理，需要指定"wind_u_dir"和"wind_v_dir"路径，天津K100则修改为"data/Wind_U10"和"data/Wind_V10"，预处理得到的数据将存放在'data/Wind_Cos'、'data/Wind_Sin'、'data/Wind_Strength'中。
+先通过"python data_preprocess.py"进行数据预处理，预处理得到的数据将存放在'data/Wind_Cos'、'data/Wind_Sin'、'data/Wind_Strength'中。
 
 需要在conf/oceancast.yaml中修改数据路径，其他环境则需要将下述路径进行改动，下述路径以天津K100为例展示，具体修改方法为：
 
