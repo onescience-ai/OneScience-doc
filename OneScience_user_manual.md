@@ -316,15 +316,11 @@ Oceancast 项目（包括代码和模型参数）在[Apache 2.0](https://github.
 
 ##### 数据集准备
 
-集群数据集目录 = /work/home/onescience2025/osdatasets/pangu_weather/dataset （天津节点暂存）
+曙光新一代机器平台数据集统一存放在 =  /public/onestore/onedatasets/ERA5
 
-在训练阶段数据集目录内需确保存在static、stats、train、val四个文件夹；
+天津体验区统一存放在 = /work/home/onescience2025/osdatasets/pangu_weather/dataset 
 
-在推理阶段数据集目录内需确保存在static、stats、test三个.
-
-执行训练过程前，先通过"python get_stas.py"获取均值、标准差文件用于后续归一化(推理过程也需确保存在这两个文件)；
-
-具体数据路径在conf/config.yaml中修改，下述路径以天津K100为例展示，具体修改方法为：
+用户如自备数据，则需在在conf/config.yaml中修改数据路径，下述路径以天津K100为例展示，具体修改方法为：
 
 ```
 stats_dir: "/work/home/onescience2025/osdatasets/pangu_weather/dataset/stats/"#均值、标准差
@@ -335,7 +331,26 @@ val_data_dir: "/work/home/onescience2025/osdatasets/pangu_weather/dataset/val/"#
 test_data_dir: "/work/home/onescience2025/osdatasets/pangu_weather/dataset/test/"#推理集
 ```
 
+在训练阶段数据集目录内需确保存在static、stats、train、val四个文件夹；
+
+在推理阶段数据集目录内需确保存在static、stats、test三个.
+
+执行训练过程前，先通过"python get_stas.py"获取均值、标准差文件用于后续归一化(推理过程也需确保存在这两个文件)；
+
 ##### 训练
+
+目前需手动安装apex包，参考命令如下
+
+```
+pip install https://download.sourcefind.cn:65024/directlink/4/apex/DAS1.5/apex-1.4.0+das.opt2.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl
+```
+
+用户可根据下述命令先指定可用卡号(以使用0号卡和2号以及3号为例，展示2个示例命令)，随后再进行单机单卡、单机多卡以及多机多卡训练
+
+```
+export HIP_VISIBLE_DEVICES 0
+export HIP_VISIBLE_DEVICES 2,3
+```
 
 单机单卡训练：
 
