@@ -73,6 +73,8 @@ DCU平台：
    `pip install https://download.sourcefind.cn:65024/directlink/4/vision/DAS1.5/torchvision-0.19.1+das.opt2.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl`
    
    `pip install  https://download.sourcefind.cn:65024/directlink/4/apex/DAS1.5/apex-1.4.0+das.opt2.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl`
+   
+   `pip install https://download.sourcefind.cn:65024/directlink/4/onnxruntime/DAS1.5/onnxruntime-1.15.0+das.opt1.dtk2504-cp310-cp310-linux_x86_64.whl`
 
 ## 2. 安装OneScience
 #### 从pypi或其它公共源安装
@@ -179,26 +181,31 @@ OceanCast 可准确预测高分辨率、快速时间尺度变量，例如海浪�
 
 ##### 数据集准备
 
-集群数据集目录 = /work/home/onescience2025/zhaozhn/onescience/examples/earth （天津节点暂存）
+天津集群数据集目录 = /work/home/onescience2025/osdatasets/oceancast/data
 
-数据集目录 =  {集群数据集目录}/oceancast/data” 
+用户如自备数据，则需确保数据路径下包含Wave_Direction、Wave_Height、Wave_Period、Wind_U10、Wind_V10(默认进行海浪预测)；
 
-先通过"python data_preprocess.py"进行数据预处理，需要指定"wind_u_dir"和"wind_v_dir"路径，天津K100则修改为"data/Wind_U10"和"data/Wind_V10"，预处理得到的数据将存放在'data/Wind_Cos'、'data/Wind_Sin'、'data/Wind_Strength'中。
+如果进行海流预测，则需要Ocean_SST、Ocean_SSH、Ocean_SSS、Wind_U10、Wind_V10；如果进行洋流预测，则需要Current_EastWard、Current_NorthWard、Wind_U10、Wind_V10；
 
-需要在conf/oceancast.yaml中修改数据路径，其他环境则需要将下述路径进行改动，下述路径以天津K100为例展示，具体修改方法为：
+在运行前，需要在conf/oceancast.yaml中修改相应的数据路径，下面展示数据路径的含义：
 
 ```
-count_data_path: 'data/Wind_Sin' ========================》无需修改
-ocean_data_path: 'data/' ========================》存放Wave等数据的路径
-wind_data_path: 'data/' ========================》无需修改，由data_preprocess.py产生
-current_data_path: 'data/'========================》若进行洋流预测，修改为存放Current数据的位置
+count_data_path: 'xxx/Wind_U10' ===》用于统计文件数量的文件夹，默认以Wind_U10进行统计
+ocean_data_path: 'xxx/' ===========》存放海洋数据的目录，需要包含Wave_*等数据
+wind_uv_path: 'xxx/' ==============》存放风数据的目录，需要包含Wind_U10和Wind_V10
+wind_data_path: 'xx/'==============》存放转换后风数据的目录，内容由后续data_preprocess.py产生
+current_data_path: 'xx/'===========》进行洋流预测时存放洋流数据的位置
 ```
 
-若使用少量数据测试，需将'onescience/src/onescience/utils/fcn/data_loader_ocean.py' 中Line 88~89进行修改，确保train/valid/test都要有数据。例如准备5年数据，则相应需要修改为0.6×total_files以及0.8×total_files，确保训练使用3年、验证1年、推理1年。
+
+
+先通过"python data_preprocess.py"进行数据预处理，预处理得到的数据将自动存放在'wind_data_path/Wind_Cos'、'wind_data_path/Wind_Sin'、'wind_data_path/Wind_Strength'中。
+
+随后通过"python get_means_stds.py"计算均值和标准差，用于数据Z-Score归一化，结果自动存放于工程目录下的means_stds中，目前工程内提供一份均值和标准差，可直接用于训练。
+
+
 
 ##### 训练
-
-
 
 目前仍需手动安装2个额外的包，参考命令如下：
 
@@ -208,9 +215,9 @@ pip install einops
 pip install ruamel.yaml
 ```
 
-通过文件夹内'sbatch slurm.sh'提交作业，先创建log文件夹，每个节点有4卡，目前是单节点4卡；
+若进行多机多卡训练，需在工程目录下先创建log文件夹，进而通过文件夹内'sbatch slurm.sh'提交作业，，每个节点有4卡，目前是单节点4卡；
 
-若没有该文件，则参考下述命令手动创建即可。
+若没有该文件，下述以天津k100ai队列为例，展示多机多卡训练脚本，该队列每个节点有4个DCU。
 
 ```
 #!/bin/bash
@@ -222,15 +229,14 @@ pip install ruamel.yaml
 #SBATCH -J onescience
 #SBATCH -o logs/%j.out
 #SBATCH -e logs/%j.out
-#SBATCH -x a02r2n15
 
 echo "START TIME: $(date)"
 
 module purge
-module load compiler/dtk/25.04
+module load compiler/dtk/25.04 # 替换为自己的DTK
 
-source ~/conda.env
-conda activate onescience
+source ~/conda.env # 替换为自己的conda路径，如果默认有conda则可以注释掉本行
+conda activate onescience # 替换为自己的conda环境
 
 export NCCL_IB_HCA=mlx5_0
 export NCCL_SOCKET_IFNAME=ib0
