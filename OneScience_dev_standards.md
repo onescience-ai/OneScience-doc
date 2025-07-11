@@ -47,10 +47,26 @@ OneScience
 - Python 版本：推荐使用 Python 3.10
 - 包管理工具：pip
 - 代码版本控制：Git
-- 环境配置：使用 `.env` 文件存储密钥与环境变量
+- 环境配置：使用 `.env` 文件存储环境变量
 - 测试框架：`pytest`
 
 
+
+新一代机器开发测试（内部）：
+
+账号：onescience2025
+
+队列：project
+
+代码运行环境，计算节点：
+
+```bash
+conda activate onescience
+module load sghpc-mpi-intel/25.6
+# source .env # 根据当前环境修改文件中数据集以及模型权重文件目录环境变量
+export ONESCIENCE_DATASETS_DIR="/public/onestore/onedatasets"
+export ONESCIENCE_MODELS_DIR="/public/onestore/onemodels"
+```
 
 ## 4. 编码规范
 
@@ -177,7 +193,7 @@ model_name: bio_gpt4_202507
 
 ## 9. Agent设计规范
 
-- 使用
+- 使
 
 ## 10. 安全性与隐私保护
 
@@ -187,7 +203,7 @@ model_name: bio_gpt4_202507
 
 ### **依赖管理**
 
-当前版本依赖统一在项目setup.py文件中管理
+当前项目版本依赖在requirements.txt和constraints.txt文件中管理.
 
 为方便项目依赖以及版本管理，代码中one_deps列表中保存了项目依赖的所有库名以及版本信息，是项目依赖的全集。
 
@@ -225,12 +241,14 @@ twine upload dist/*
 
 
 
-### 本地测试流程
+### 测试流程
 
 #### 安装依赖
 
+具体参考用户手册
+
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt -c constraints.txt
 ```
 
 #### 启动测试

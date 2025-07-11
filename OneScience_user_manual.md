@@ -5,6 +5,7 @@
 
 
 
+
 ![logo](./image/logo1-256x256.png)
 
 <div style="text-align: center;">
@@ -21,7 +22,7 @@
 
 # 项目介绍
 
-OneScience是基于先进的深度学习框架打造的科学计算工具包，旨在通过一系列高度集成的组件加速科学研究和技术开发进程。该工具包包括前沿的数据集、基础模型、预训练模型以及前后处理工具，支持物理模拟、电磁学、化学以及生物学等多个领域的研究。
+OneScience是基于先进的深度学习框架打造的科学计算工具包，旨在通过一系列高度集成的组件加速科学研究和技术开发进程。该工具包包括前沿的数据集、基础模型、预训练模型以及前后处理工具，支持地球科学（气象、海洋）、生命信息（蛋白质、基因）、计算流体、工业仿真以及材料化学等多个领域的研究。
 
 ### 项目地址
 
@@ -70,6 +71,8 @@ DCU平台：
    `pip install https://download.sourcefind.cn:65024/directlink/4/pytorch/DAS1.5/torch-2.4.1+das.opt2.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl`
 
    `pip install https://download.sourcefind.cn:65024/directlink/4/vision/DAS1.5/torchvision-0.19.1+das.opt2.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl`
+   
+   `pip install  https://download.sourcefind.cn:65024/directlink/4/apex/DAS1.5/apex-1.4.0+das.opt2.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl`
 
 ## 2. 安装OneScience
 #### 从pypi或其它公共源安装
@@ -79,7 +82,7 @@ DCU平台：
 
 #### 源码安装
 
-`pip install .`
+`pip install .`  -c constraints.txt 
 
 # 快速开始
 
@@ -180,7 +183,7 @@ OceanCast 可准确预测高分辨率、快速时间尺度变量，例如海浪�
 
 数据集目录 =  {集群数据集目录}/oceancast/data” 
 
-先通过"python data_preprocess.py"进行数据预处理，预处理得到的数据将存放在'data/Wind_Cos'、'data/Wind_Sin'、'data/Wind_Strength'中。
+先通过"python data_preprocess.py"进行数据预处理，需要指定"wind_u_dir"和"wind_v_dir"路径，天津K100则修改为"data/Wind_U10"和"data/Wind_V10"，预处理得到的数据将存放在'data/Wind_Cos'、'data/Wind_Sin'、'data/Wind_Strength'中。
 
 需要在conf/oceancast.yaml中修改数据路径，其他环境则需要将下述路径进行改动，下述路径以天津K100为例展示，具体修改方法为：
 
