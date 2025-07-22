@@ -5,7 +5,6 @@
 
 
 
-
 ![logo](./image/logo1-256x256.png)
 
 <div style="text-align: center;">
@@ -357,8 +356,8 @@ pip install https://download.sourcefind.cn:65024/directlink/4/apex/DAS1.5/apex-1
 用户如需指定可用卡号，需在终端内根据下述命令指定可用卡号(以使用0号卡和2、3号卡为例，展示2个示例命令)，随后再通过sh脚本进行单机单卡、单机多卡以及多机多卡训练；
 
 ```
-export HIP_VISIBLE_DEVICES 0
-export HIP_VISIBLE_DEVICES 2,3
+export HIP_VISIBLE_DEVICES=0
+export HIP_VISIBLE_DEVICES=2,3
 ```
 
 单机单卡训练：
@@ -376,7 +375,7 @@ bash train_single_node_multi_device.sh
 多机多卡训练：
 
 ```
-sbatch slurm.sh
+sbatch train_via_slurm.sh
 ```
 
 运行多机多卡训练前，需确保目录内有logs文件(默认提供)
