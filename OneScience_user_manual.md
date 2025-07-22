@@ -4,7 +4,6 @@
 
 
 
-
 ![logo](./image/logo1-256x256.png)
 
 <div style="text-align: center;">
@@ -214,7 +213,7 @@ pip install einops
 pip install ruamel.yaml
 ```
 
-若进行多机多卡训练，需在工程目录下先创建log文件夹，进而通过文件夹内'sbatch slurm.sh'提交作业，，每个节点有4卡，目前是单节点4卡；
+若进行多机多卡训练，需在工程目录下先创建logs文件夹，进而通过文件夹内'sbatch slurm.sh'提交作业，，每个节点有4卡，目前是单节点4卡；
 
 若没有该文件，下述以天津k100ai队列为例，展示多机多卡训练脚本，该队列每个节点有4个DCU。
 
