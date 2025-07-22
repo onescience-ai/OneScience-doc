@@ -3,7 +3,6 @@
 
 
 
-
 ![logo](./image/logo1-256x256.png)
 
 <div style="text-align: center;">
@@ -205,13 +204,7 @@ current_data_path: 'xx/'===========》进行洋流预测时存放洋流数据的
 
 ##### 训练
 
-目前仍需手动安装2个额外的包，参考命令如下：
 
-```
-pip install einops
-
-pip install ruamel.yaml
-```
 
 若进行多机多卡训练，需在工程目录下先创建logs文件夹，进而通过文件夹内'sbatch slurm.sh'提交作业，，每个节点有4卡，目前是单节点4卡；
 
