@@ -1,7 +1,6 @@
 
 
 
-
 ![logo](./image/logo1-256x256.png)
 
 <div style="text-align: center;">
@@ -348,9 +347,9 @@ val_data_dir: #验证集
 test_data_dir: #推理集
 ```
 
-在训练阶段数据集目录内需确保存在static、stats、train、val四个文件夹；
+在训练阶段数据集目录内需确保存在stats、train、val文件夹；
 
-在推理阶段数据集目录内需确保存在static、stats、test三个文件夹；
+在推理阶段数据集目录内需确保存在stats、test文件夹；
 
 ##### 训练
 
