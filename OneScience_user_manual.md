@@ -447,7 +447,126 @@ bash infer_single_node_single_device.sh
 ```
 python result.py
 ```
+##### 模型快速部署测试方法
 
+本节提供随机数据生成，便于用户快速部署模型，进行训练-推理测试。
+
+```
+from pathlib import Path
+import numpy as np, h5py
+
+SHAPE, CHUNKS, DTYPE = (30, 20, 721, 1440), (1, 1, 721, 1440), "float32"
+
+def create_h5_files(base_dir, sub_dir, num_files):
+    out = Path(base_dir) / sub_dir
+    out.mkdir(parents=True, exist_ok=True)
+    for i in range(1, num_files + 1):
+        with h5py.File(out / f"{sub_dir}_{i}.h5", "w") as f:
+            f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS,
+                             data=np.random.randn(*SHAPE).astype(DTYPE))
+        print(f"生成文件: {out / f'{sub_dir}_{i}.h5'}")
+
+if __name__ == "__main__":
+    base = Path(__file__).resolve().parent
+    for k, v in {"train": 3, "val": 1, "test": 5}.items():
+        create_h5_files(base, k, v)
+```
+
+```
+import numpy as np
+import os
+
+# 创建stats目录
+os.makedirs("stats", exist_ok=True)
+
+# 生成随机数组
+arr = np.random.randn(1, 20, 1, 1).astype(np.float32)
+
+# 保存数据
+np.save(os.path.join("stats", "global_stds.npy"), arr)
+np.save(os.path.join("stats", "global_means.npy"), arr)
+np.save(os.path.join("stats", "time_labels.npy"), arr)
+
+print(f"已保存到 stats 目录,shape: {arr.shape}, dtype: {arr.dtype}")
+```
+
+若使用上述代码生成随机数据，conf/config.yaml中相关路径做如下修改：
+
+```
+stats_dir: './stats'
+
+checkpoint_dir: ./checkpoints
+train_data_dir: ./train
+val_data_dir: ./val
+test_data_dir: ./test
+```
+
+**模型保存：**
+
+修改conf/config.yaml文件中max_epoch为1，该方法用于快速测试训练流程及权重保存方法，便于后续推理测试。
+``` 
+max_epoch: 1 
+```
+单机单卡训练一轮，此步骤只为保存模型文件；
+```
+bash train_single_node_single_device.sh
+```
+
+**推理测试：**
+
+本方法除测试推理代码外，还提供耗时统计功能。
+
+单机单卡推理，推理结果将存放在通目录result/下；
+
+在inference.py中对代码做如下修改以统计推理耗时，其中包括总耗时和DCU计算耗时；
+
+```
+import time                      # 1.添加代码
+start_time =time.perf_counter()  # 1.添加代码
+
+import torch
+import os
+
+... ...
+
+fourcastnet_model.eval()
+
+DCU_TIME = 0 # 2.添加代码
+
+
+with torch.no_grad():
+    for j, data in enumerate(test_dataloader):
+        invar = data[0].to("cuda:0", dtype=torch.float32)
+        outvar = data[1].to("cuda:0", dtype=torch.float32)
+        invar = invar[:, :, :-1, :]
+        outvar = outvar[:, :, :-1, :]
+
+        st = time.perf_counter()             # 3.添加代码
+        outvar_pred = fourcastnet_model(invar)
+        DCU_TIME += time.perf_counter()- st  # 4.添加代码
+        
+        print(f'infer process: {j+1}/{len(test_dataloader)}')
+        # pred.append(outvar_pred.cpu().numpy())  # 5.注释代码
+        # label.append(outvar.cpu().numpy())      # 5.注释代码
+
+
+print(f'total DCU time cost {DCU_TIME : .4f}')        # 6.添加代码
+end_time = time.perf_counter()                        # 6.添加代码
+print(f'total time cost {end_time - start_time:.4f}') # 6.添加代码
+
+# 7.注释代码     
+# pred = np.concatenate(pred, axis=0)
+# label = np.concatenate(label, axis=0)
+# print(pred.shape, label.shape)
+# os.makedirs('result/', exist_ok=True)
+# np.save("result/pred", pred)
+# np.save("result/label", label)
+```
+
+运行推理脚本
+```
+bash infer_single_node_single_device.sh
+```
 ##### 在超算互联网使用
 
 商品地址： https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=MODEL&id=1872488521565286401&resource=MODEL
