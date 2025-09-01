@@ -1,5 +1,4 @@
 
-
 ![logo](./image/logo1-256x256.png)
 
 <div style="text-align: center;">
@@ -524,6 +523,7 @@ if __name__ == "__main__":
     sys.path.append(current_path)
 
     config_file_path = os.path.join(current_path, 'conf/config.yaml')
+    # 在测试其他模型时，graphcast需要修改为config中对应名称
     cfg = YParams(config_file_path, 'graphcast')
 
     create_h5_files()
@@ -661,7 +661,8 @@ if __name__ == "__main__":
     sys.path.append(current_path)
 
     config_file_path = os.path.join(current_path, 'conf/config.yaml')
-    cfg = YParams(config_file_path, 'graphcast')
+    # fourcastnet
+    cfg = YParams(config_file_path, 'fourcastnet')
 
     create_h5_files()
 
