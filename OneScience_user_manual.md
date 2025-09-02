@@ -1,4 +1,3 @@
-
 ![logo](./image/logo1-256x256.png)
 
 <div style="text-align: center;">
@@ -471,12 +470,12 @@ def create_h5_files():
             f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS, data=np.random.randn(*SHAPE).astype(DTYPE))
         print(f"生成文件: {filename}")
 
-    filename = f"{cfg.train_data_dir}/2003.h5"
+    filename = f"{cfg.val_data_dir}/2003.h5"
     with h5py.File(filename, "w") as f:
         f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS, data=np.random.randn(*SHAPE).astype(DTYPE))
     print(f"生成文件: {filename}")
 
-    filename = f"{cfg.train_data_dir}/2004.h5"
+    filename = f"{cfg.test_data_dir}/2004.h5"
     with h5py.File(filename, "w") as f:
         f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS, data=np.random.randn(*SHAPE).astype(DTYPE))
     print(f"生成文件: {filename}")
@@ -635,12 +634,12 @@ def create_h5_files():
             f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS, data=np.random.randn(*SHAPE).astype(DTYPE))
         print(f"生成文件: {filename}")
 
-    filename = f"{cfg.train_data_dir}/2003.h5"
+    filename = f"{cfg.val_data_dir}/2003.h5"
     with h5py.File(filename, "w") as f:
         f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS, data=np.random.randn(*SHAPE).astype(DTYPE))
     print(f"生成文件: {filename}")
 
-    filename = f"{cfg.train_data_dir}/2004.h5"
+    filename = f"{cfg.test_data_dir}/2004.h5"
     with h5py.File(filename, "w") as f:
         f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS, data=np.random.randn(*SHAPE).astype(DTYPE))
     print(f"生成文件: {filename}")
