@@ -388,17 +388,17 @@ bash finetune_single_node_multi_device.sh
 sbatch finetune_via_slurm.sh
 ```
 
-运行多机多卡微调前，需确保模型经过训练保存过checkpoints/graphcast.pth目录内有logs文件(默认没有该文件夹)
+运行多机多卡微调前，需确保模型经过训练且保存过checkpoints/graphcast.pth，同时，使用slurm系统需确保目录内有logs文件(默认没有该文件夹)
 
 ##### 推理
 
-单机单卡推理，推理结果将存放在通目录result/下：
+单机单卡推理，推理结果将存放在目录result/下：
 
 ```
 bash infer_single_node_single_device.sh
 ```
 
-误差计算，计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
+误差计算，计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化，可视化结果在result/*.png：
 
 ```
 python result.py
