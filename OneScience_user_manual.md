@@ -368,7 +368,7 @@ sbatch train_via_slurm.sh
 
 ##### 微调
 
-Graphcast训练模式为训练+微调，微调阶段通过修改预测迭代步长实现更准确的长期预测。
+Graphcast训练模式为训练+微调，微调阶段通过修改预测迭代步长实现更准确的长期预测，如需进行微调，必须通过训练得到checkpoints/graphcast.pth权重文件。
 
 单机单卡微调：
 
@@ -392,7 +392,7 @@ sbatch finetune_via_slurm.sh
 
 ##### 推理
 
-单机单卡推理，推理结果将存放在目录result/下：
+单机单卡推理，推理结果将存放在目录result/下，如需进行推理，则需要进行微调得到checkpoints/graphcast_finetune.pth，若不进行微调，可通过修改推理代码中加载的权重文件名称，来获取训练阶段得到的权重进行推理：
 
 ```
 bash infer_single_node_single_device.sh
