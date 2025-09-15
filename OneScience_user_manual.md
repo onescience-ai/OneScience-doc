@@ -1060,7 +1060,7 @@ Fuxi模型是由复旦大学的研究人员开发的一个基于数据驱动的�
 
 曙光新一代机器平台数据集统一存放在 =  /public/onestore/onedatasets/ERA5
 
-天津体验区统一存放在 = /work/home/onescience2025/osdatasets/FengWu/
+天津体验区统一存放在 = /work/home/onescience2025/osdatasets/Fuxi/
 
 用户如自备数据，则需在conf/config.yaml中指定数据路径，下述路径具体包含内容为：
 
