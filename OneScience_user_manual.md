@@ -1629,7 +1629,7 @@ srun python tools/checkpoint_convert/convert_to_nemo.py \
    - 官网提供了两种模型权重：**训练** 和 **推理**。  
    - 请务必下载并使用 **训练用权重**（前缀为 `savanna_` 的模型权重）。  
 
-   ![](../../../doc/evo2_model.png)
+   ![](./image//evo2_model.png)
 
 2. **`--model-size` 参数说明**  
    - 对于 7B 和 40B 的模型，需注意 `--model-size` 参数取值：  
