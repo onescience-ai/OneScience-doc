@@ -295,62 +295,47 @@ srun --nodes=$SLURM_NNODES --ntasks=$SLURM_NNODES torchrun \
 
 Oceancast 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
-### 气象（格式： H3)
 
-#### GraphCast 
 
-##### 模型简介 
+### 气象
 
-Graphcast是谷歌Deepmind提出的一种用于全球中期天气预报的的方法，同时支持包括预测热带气旋路径、大气河流和极端气温在内的应用。该模型将地球天气的两个最新状态(当前时间和六个小时前)作为输入，并预测六小时后的天气状态。一个单独的天气状态由一个0.25维度/经度网格(721x1440)表示，这相当于赤道上大约28x28公里的分辨率，其中每个网格点代表一组地面和大气变量。本项目是利用torch框架对GraphCast的重构版本，主要用于模型训练。
+#### FengWu
 
-##### 模型结构 
+##### 模型简介
 
-Graphcast是一种基于机器学习的天气预报大模型，性能优于世界上最准确的机器学习天气预报系统。Deepmind以编码-处理-解码的方式使用图神经网络(Graph Neural Network，GNN)来创建一个自回归模型。 Graphcast三阶段模拟过程如下： 1）第一阶段：编码阶段基于单个GNN将输入网格上表示为节点属性的变量映射到多网格图表示上的学习节点。 2）第二阶段：处理器阶段使用16个非共享GNN层来在多网格上执行学习信息传递，使得能够以很少的消息传递步骤进行有效的本地和远程信息传递。 3）第三阶段：解码器将来自多网格表示的第二阶段最终学习到的特征映射回纬度-经度网格，与第一阶段类似使用单个GNN层，并将输出预测作为残差更新最新的输入状态。
+如何提高天气预报的时效和准确度，一直是业内的重点课题。随着近年来全球气候变化加剧，极端天气频发，各界对天气预报的时效和精度的期待更是与日俱增。2023年4月7日，上海人工智能实验室联合中国科学技术大学、上海交通大学、南京信息工程大学、中国科学院大气物理研究所及上海中心气象台发布全球中期天气预报大模型“风乌”。基于多模态和多任务深度学习方法构建，AI大模型“风乌”首次实现在高分辨率上对核心大气变量进行超过10天的有效预报，并在80%的评估指标上超越模型GraphCast[1]。此外，“风乌”仅需30秒即可生成未来10天全球高精度预报结果，在效率上大幅优于传统模型。
 
-##### 数据集准备 
+##### 模型结构
 
-曙光新一代机器平台数据集统一存放在 =  /public/onestore/onedatasets/ERA5
+“风乌”采用多模态神经网络和多任务自动均衡权重解决多种大气变量表征和相互影响的问题。其针对的大气变量包括：位势、湿度、纬向风速、经向风速、温度以及地表等。“风乌”将这些大气变量看作多模态信息，使用多模态网络结构可以更好地处理这些信息。
 
-天津体验区统一存放在 = /work/home/onescience2025/osdatasets/graphcast/
+研究团队从多任务问题的角度出发，自动学习每个大气变量的重要性，使得多个大气变量之间能够更好地协同优化。为了优化“风乌”的多步预测结果，研究团队提出了“缓存回放”（replay buffer）策略，减少自回归预测误差，提高长期预测的性能。
 
-用户如自备数据，则需在conf/config.yaml中指定数据路径，下述路径具体包含内容为：
+##### 数据集准备
 
-```
-stats_dir: #均值、标准差
-static_dataset_path: #地势、海洋陆地掩码等
-checkpoint_dir: #模型文件存储路径
-train_data_dir: #训练集
-val_data_dir: #验证集
-test_data_dir: #推理集
-```
+conf/config.yaml默认为本地路径，注释后为曙光新一代机器平台(BW1000)数据集存放路径(真实ERA5数据)
 
-在训练阶段数据集目录内需确保存在stats、static、train、val文件夹；
+若使用真实数据可将对应路径替换为config中 #后的路径
 
-在推理阶段数据集目录内需确保存在stats、static、test文件夹；
-
-首先需要运行compute_time_diff_std.py以及get_data_json.py在目录下得到time_diff_mean.npy、time_diff_std.npy以及data.json，命令参考如下：
+临时数据生成可通过下述python文件得到，需确认config中为本地路径、加载DTK环境以及conda环境，DTK及conda环境加载方法可参考“训练”章节内shell脚本内容。
 
 ```
-python compute_time_diff_std.py
-python get_data_json.py
+python tmp_data_generation.py
 ```
 
-##### 训练 
+若使用自备数据集则将路径进行对应修改
 
-用户如需指定可用卡号，需在终端内根据下述命令指定可用卡号(以使用0号卡和2、3号卡为例，展示2个示例命令)，随后再通过sh脚本进行单机单卡、单机多卡以及多机多卡训练；
+##### 训练
 
-```
-export HIP_VISIBLE_DEVICES=0
-export HIP_VISIBLE_DEVICES=2,3
-```
+训练脚本中的相关参数以曙光新一代机器平台(BW1000)为例设置，例如队列名称、DTK环境、conda环境等，若在其他平台则需按照相应平台进行修改；同时，通过注释方式在底部添加天津体验区K100AI环境脚本，可通过解除注释运行。
 
-单机单卡训练：
+单机单卡训练脚本运行方式如下：
 
 ```
 bash train_single_node_single_device.sh
 ```
 
-单机多卡训练(默认4卡，可将--nproc_per_node=4中的4改为需要卡数即可)：
+单机多卡训练(默认8卡)：
 
 ```
 bash train_single_node_multi_device.sh
@@ -364,7 +349,279 @@ sbatch train_via_slurm.sh
 
 运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
 
-默认每个节点有4卡，不同集群可以修改#SBATCH --gres=dcu:4数量、export HIP_VISIBLE_DEVICES=0,1,2,3可见卡数以及torchrun中的--nproc_per_node=4数量；
+##### 推理
+
+单机单卡推理，推理结果将存放在通目录result/下：
+
+```
+bash infer_single_node_single_device.sh
+```
+
+##### 误差计算
+
+计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
+
+```
+python result.py
+```
+
+##### 模型快速部署测试方法
+
+在train_fengwu.py中的第96/134行“for j, data in enumerate(train_dataloader/val_dataloader):”的下一行添加下述代码来实现快速截断，同时，将config.yaml中max_epoch设为1实现快速得到模型权重文件
+
+```
+if j == 1:
+    break
+```
+
+##### 许可证
+
+FengWu项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
+
+
+
+#### FourCastNet
+
+##### 模型简介
+
+FourCastNet 是傅立叶预报神经网络的简称，它是一个全球数据驱动天气预报模型，能以 0.25∘ 的分辨率提供准确的全球中短程预报。FourCastNet 可准确预报高分辨率、快速时间尺度的变量，如地表风速、降水和大气水汽。它对规划风能资源、预测热带气旋、热带气旋和大气河流等极端天气事件具有重要意义。对于大尺度变量，FourCastNet 可在短时间内达到最先进的数值天气预报（NWP）模式 ECMWF 综合预报系统（IFS）的预报精度，而对于包括降水在内的具有复杂精细尺度结构的变量，FourCastNet 的预报精度则优于 ECMWF 综合预报系统。FourCastNet 在不到 2 秒的时间内就能生成一周的预报，比 IFS 快了几个数量级。
+
+##### 模型结构
+
+FourCastNet使用AFNO模型。该模型网络体系结构是为高分辨率输入而设计的，以ViT为骨干网，并结合了李宗义等人提出的傅里叶神经算子(FNO)。该模型学习函数空间之间的映射，从而求解一系列非线性偏微分方程。 AFNO模型的独创性在于，它将空间混合操作转换为傅里叶变换，混合不同令牌的信息，将特征从空域转换为频域，并对频域特征应用全局可学习滤波器。空间混合复杂度有效地降低到O(NlogN)，其中N是token的数量。
+
+##### 数据集准备
+
+conf/config.yaml默认为本地路径，注释后为曙光新一代机器平台(BW1000)数据集存放路径(真实ERA5数据)
+
+若使用真实数据可将对应路径替换为config中 #后的路径
+
+临时数据生成可通过下述python文件得到，需确认config中为本地路径、加载DTK环境以及conda环境，DTK及conda环境加载方法可参考“训练”章节内shell脚本内容。
+
+```
+python tmp_data_generation.py
+```
+
+若使用自备数据集则将路径进行对应修改
+
+##### 训练
+
+训练脚本中的相关参数以曙光新一代机器平台(BW1000)为例设置，例如队列名称、DTK环境、conda环境等，若在其他平台则需按照相应平台进行修改；同时，通过注释方式在底部添加天津体验区K100AI环境脚本，可通过解除注释运行。
+
+单机单卡训练脚本运行方式如下：
+
+```
+bash train_single_node_single_device.sh
+```
+
+单机多卡训练(默认8卡)：
+
+```
+bash train_single_node_multi_device.sh
+```
+
+多机多卡训练：
+
+```
+sbatch train_via_slurm.sh
+```
+
+运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
+
+##### 推理
+
+单机单卡推理，推理结果将存放在通目录result/下：
+
+```
+bash infer_single_node_single_device.sh
+```
+
+##### 误差计算
+
+计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
+
+```
+python result.py
+```
+
+##### 模型快速部署测试方法
+
+在train_fourcastnet.py中的第80/108行“for j, data in enumerate(train_dataloader/val_dataloader):”的下一行添加下述代码来实现快速截断，同时，将config.yaml中max_epoch设为1实现快速得到模型权重文件
+
+```
+if j == 1:
+    break
+```
+
+##### 在超算互联网使用
+
+商品地址： https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=MODEL&id=1872488521565286401&resource=MODEL
+
+##### 许可证
+
+FourCastNet项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
+
+
+
+#### Fuxi
+
+##### 模型简介
+
+Fuxi模型是由复旦大学的研究人员开发的一个基于数据驱动的全球天气预报模型，它摒弃了传统复杂的微分方程，转而通过多阶段机器学习架构，可提供15天的全球预报。时间分辨率为6小时，空间分辨率为0.25°，相当于赤道附近约25公里 x 25公里的范围，使用ECMWF39年的ERA5再分析数据集训练，在15天预报尺度上实现了效率与精度的双重突破。
+
+##### 模型结构
+
+基本的伏羲模型体系结构由三个主要组件组成，Cube Embedding、U-Transformer(Swin-Transformer)和全连接层。输入数据结合了上层空气和地表变量，并创建了一个维度为69×720×1440的数据立方体，以一个时间步作为一个step。高维输入数据通过联合时空Cube Embedding进行维度缩减，转换为C×180×360。Cube Embedding的主要目的是减少输入数据的时空维度，减少冗余信息。随后，U-Transformer处理嵌入数据，并使用简单的全连接层进行预测，输出首先被重塑为69×720×1440。
+
+##### 数据集准备
+
+conf/config.yaml默认为本地路径，注释后为曙光新一代机器平台(BW1000)数据集存放路径(真实ERA5数据，暂时未提供fuxi所需全量数据)
+
+若使用真实数据可将对应路径替换为config中 #后的路径
+
+临时数据生成可通过下述python文件得到，需确认config中为本地路径、加载DTK环境以及conda环境，DTK及conda环境加载方法可参考“训练”章节内shell脚本内容。
+
+```
+python tmp_data_generation.py
+```
+
+若使用自备数据集则将路径进行对应修改
+
+##### 训练
+
+训练脚本中的相关参数以曙光新一代机器平台(BW1000)为例设置，例如队列名称、DTK环境、conda环境等，若在其他平台则需按照相应平台进行修改；同时，通过注释方式在底部添加天津体验区K100AI环境脚本，可通过解除注释运行。
+
+fuxi分为4个版本，**base、short、medium、以及long**，分别对应单步预测、短期(5天)预测、中期(10天)预测、长期(15天)预测。
+
+其中，base版本使用t和t+1时刻预测t+2时刻，short版本则是通过t和t+1预测t+2后，通过t+1和t+2预测值迭代预测t+3，以此迭代到t+23时刻(默认时间分辨率为6小时，20时刻共5天)；
+
+medium版本使用的输入数据通过short预测得到，即通过short预测到t+23、t+24作为输入，预测t+25，以此迭代到t+46(共5天)；
+
+long版本使用的输入数据通过medium得到，随后进行迭代预测。
+
+short、medium、long微调时与graphcast同样，不断改变输入步长进行微调，以short为例，通过将迭代预测步长从2缓慢增长到12(即每次以第几步为最终目标)，再跳跃至20，实现微调，medium和long同理。
+
+因此fuxi的整个训练流程与其他模型有所差异，具体顺序如下：
+
+**训练base模型--->微调short模型--->推理short模型--->微调medium模型--->推理medium模型--->微调long模型--->推理long模型**；
+
+**base模型推理**只需安排在训练base模型之后即可，与其他微调模型无必要先后顺序；
+
+所有训练(微调)脚本被整合在同一个脚本中，根据单机单卡(train_single_node_single_device.sh)、单机多卡(train_single_node_multi_device.sh)以及集群训练(train_via_slurm.sh)分为3个文件，每个文件末尾为4个训练文件，执行方式如下：
+
+单机单卡训练脚本运行方式如下：
+
+```
+bash train_single_node_single_device.sh
+```
+
+单机多卡训练(默认8卡)：
+
+```
+bash train_single_node_multi_device.sh
+```
+
+多机多卡训练：
+
+```
+sbatch train_via_slurm.sh
+```
+
+运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
+
+##### 推理
+
+fuxi推理需要按照一定顺序，具体参考上一节的顺序介绍，推理脚本末尾同样包含4个文件，按照先后顺序执行即可；
+
+单机单卡推理，推理结果将存放在通目录result/下：
+
+```
+bash infer_single_node_single_device.sh
+```
+
+##### 误差计算
+
+base模型的误差可以通过下述脚本计算，方法为计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
+
+```
+python result.py
+```
+
+short、medium、long微调模型的误差通过result_three_mode.py计算，同样给出所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
+
+```
+python result_three_mode.py
+```
+
+##### 模型快速部署测试方法
+
+在train_fuxi_base.py中的第90/116行“for j, data in enumerate(train_dataloader/val_dataloader):”的下一行添加下述代码来实现快速截断，同时，将config.yaml中max_epoch设为1实现快速得到模型权重文件，另外3个训练文件参考修改。
+
+```
+if j == 1:
+    break
+```
+
+##### 许可证
+
+Fuxi项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
+
+
+
+#### GraphCast 
+
+##### 模型简介 
+
+Graphcast是谷歌Deepmind提出的一种用于全球中期天气预报的的方法，同时支持包括预测热带气旋路径、大气河流和极端气温在内的应用。该模型将地球天气的两个最新状态(当前时间和六个小时前)作为输入，并预测六小时后的天气状态。一个单独的天气状态由一个0.25维度/经度网格(721x1440)表示，这相当于赤道上大约28x28公里的分辨率，其中每个网格点代表一组地面和大气变量。本项目是利用torch框架对GraphCast的重构版本，主要用于模型训练。
+
+##### 模型结构 
+
+Graphcast是一种基于机器学习的天气预报大模型，性能优于世界上最准确的机器学习天气预报系统。Deepmind以编码-处理-解码的方式使用图神经网络(Graph Neural Network，GNN)来创建一个自回归模型。 Graphcast三阶段模拟过程如下： 1）第一阶段：编码阶段基于单个GNN将输入网格上表示为节点属性的变量映射到多网格图表示上的学习节点。 2）第二阶段：处理器阶段使用16个非共享GNN层来在多网格上执行学习信息传递，使得能够以很少的消息传递步骤进行有效的本地和远程信息传递。 3）第三阶段：解码器将来自多网格表示的第二阶段最终学习到的特征映射回纬度-经度网格，与第一阶段类似使用单个GNN层，并将输出预测作为残差更新最新的输入状态。
+
+##### 数据集准备 
+
+conf/config.yaml默认为本地路径，注释后为曙光新一代机器平台(BW1000)数据集存放路径(真实ERA5数据)
+
+若使用真实数据可将对应路径替换为config中 #后的路径
+
+临时数据生成可通过下述python文件得到，需确认config中为本地路径、加载DTK环境以及conda环境，DTK及conda环境加载方法可参考“训练”章节内shell脚本内容。
+
+```
+python tmp_data_generation.py
+```
+
+若使用自备数据集则将路径进行对应修改
+
+首先需要运行compute_time_diff_std.py以及get_data_json.py在目录下得到time_diff_mean.npy、time_diff_std.npy以及data.json，命令参考如下：
+
+```
+python compute_time_diff_std.py
+python get_data_json.py
+```
+
+##### 训练
+
+训练脚本中的相关参数以曙光新一代机器平台(BW1000)为例设置，例如队列名称、DTK环境、conda环境等，若在其他平台则需按照相应平台进行修改；同时，通过注释方式在底部添加天津体验区K100AI环境脚本，可通过解除注释运行。
+
+单机单卡训练脚本运行方式如下：
+
+```
+bash train_single_node_single_device.sh
+```
+
+单机多卡训练(默认8卡)：
+
+```
+bash train_single_node_multi_device.sh
+```
+
+多机多卡训练：
+
+```
+sbatch train_via_slurm.sh
+```
+
+运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
 
 ##### 微调
 
@@ -406,341 +663,20 @@ python result.py
 
 ##### 模型快速部署测试方法
 
-本节提供随机数据生成，便于用户快速部署模型，进行训练-微调-推理测试。
+在train_graphcast.py中的第165行“for j, data in enumerate(/val_dataloader):”的下一行添加下述代码来实现快速截断，同时，在223行is_save_ckp = True后追加一行exit()实现退出。
 
-训练时间较长，若想快速测试模型的训练-微调-推理过程，可在train_graphcast.py以及finetune_graphcast.py的下面部分进行临时断点，请注意该方法仅为快速保存权重用于后续测试，两个文件类似，按照下面定位位置即可。
-
-```
-train文件
-......
-print_length = 1  # also can set it to 'len(train_dataloader) // 64'
-epoch_start_time = time.perf_counter()
-
-for epoch in range(cfg.num_iters_step1 + cfg.num_iters_step2):
-......
-......
-        if (i + 1) % cfg.val_freq == 0:
-            graphcast_model.eval()
-            valid_loss = 0.0
-            with torch.no_grad():
-                val_batch_time = time.perf_counter()
-                for j, data in enumerate(val_dataloader):
-                    ##  加入该break语句
-                    if j == 1:
-                        break
-                    invar = data[0].to(device=local_rank)
-                    outvar = data[1].to(device=local_rank)
-......
-......
-		valid_loss /= len(val_dataloader)
-                    is_save_ckp = False
-                    if valid_loss < best_valid_loss:
-                        best_valid_loss = valid_loss
-                        best_loss_epoch = i
-                        world_rank == 0 and save_checkpoint(graphcast_model,
-                                                            optimizer,
-                                                            scheduler,
-                                                            best_valid_loss,
-                                                            best_loss_epoch,
-                                                            cfg.checkpoint_dir)
-                        is_save_ckp = True
-                        ## 加入该exit退出语句
-                        exit()
-                        if world_rank == 0:
-                            logger.info(f"Best loss at Minibatch: {i + 1}" + (", saving checkpoint" if is_save_ckp else ""))
-......
-......
-```
-
-数据生成方法如下，
+finetune_graphcast.py同理进行截断。
 
 ```
-import numpy as np
-import h5py
-import os
-import sys
-import xarray as xr
-from onescience.utils.fcn.YParams import YParams
-SHAPE, CHUNKS, DTYPE = (30, 69, 721, 1440), (1, 1, 721, 1440), "float32"
-# 69可以自行设置，原始模型为83，该数字要与config中channels的数量对应即可
-def create_h5_files():
-    for i in range(2):
-        filename = f"{cfg.train_data_dir}/{2000+i}.h5"
-        with h5py.File(filename, "w") as f:
-            f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS, data=np.random.randn(*SHAPE).astype(DTYPE))
-        print(f"生成文件: {filename}")
-
-    filename = f"{cfg.val_data_dir}/2003.h5"
-    with h5py.File(filename, "w") as f:
-        f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS, data=np.random.randn(*SHAPE).astype(DTYPE))
-    print(f"生成文件: {filename}")
-
-    filename = f"{cfg.test_data_dir}/2004.h5"
-    with h5py.File(filename, "w") as f:
-        f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS, data=np.random.randn(*SHAPE).astype(DTYPE))
-    print(f"生成文件: {filename}")
-
-
-def get_stats():
-    # 生成随机数组，第2个维度的69要与上面的第2个维度保持一致即可
-    arr = np.random.randn(1, 69, 1, 1).astype(np.float32)
-    # 保存数据
-    np.save(f'{cfg.stats_dir}/global_stds.npy', arr)
-    np.save(f'{cfg.stats_dir}/global_means.npy', arr)
-
-    print(f"已保存到 stats 目录,shape: {arr.shape}, dtype: {arr.dtype}")
-
-def get_data(var, name):
-    ds = xr.Dataset(
-        data_vars={
-            f"{var}": (("valid_time", "latitude", "longitude"),
-                np.random.rand(1, 721, 1440).astype(np.float32))
-        },
-        coords={
-            "valid_time": ["2015-12-31"],
-            "latitude": np.linspace(90, -90, 721, dtype=np.float64),
-            "longitude": np.linspace(0, 359.75, 1440, dtype=np.float64),
-            "number": 0,
-            "expver": "",
-        },
-        attrs={
-            "GRIB_centre": "ecmf",
-            "GRIB_centreDescription": "European Centre for Medium-Range Weather Forecasts",
-            "GRIB_subCentre": "0",
-            "Conventions": "CF-1.7",
-            "institution": "European Centre for Medium-Range Weather Forecasts",
-            "history": "Generated manually",
-        }
-    )
-
-    ds.to_netcdf(f"{cfg.static_dataset_path}/{name}.nc")
-
-
-
-if __name__ == "__main__":
-    current_path = os.getcwd()
-    sys.path.append(current_path)
-
-    config_file_path = os.path.join(current_path, 'conf/config.yaml')
-    # 在测试其他模型时，graphcast需要修改为config中对应名称
-    cfg = YParams(config_file_path, 'graphcast')
-
-    create_h5_files()
-
-    get_stats()
-
-    get_data('z', 'geopotential')
-    get_data('lsm', 'land_sea_mask')
+if j == 1:
+    break
 ```
 
 ##### 许可证 (格式：H5)
 
 Graphcast项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
-#### FourCastNet
 
-##### 模型简介
-
-FourCastNet 是傅立叶预报神经网络的简称，它是一个全球数据驱动天气预报模型，能以 0.25∘ 的分辨率提供准确的全球中短程预报。FourCastNet 可准确预报高分辨率、快速时间尺度的变量，如地表风速、降水和大气水汽。它对规划风能资源、预测热带气旋、热带气旋和大气河流等极端天气事件具有重要意义。对于大尺度变量，FourCastNet 可在短时间内达到最先进的数值天气预报（NWP）模式 ECMWF 综合预报系统（IFS）的预报精度，而对于包括降水在内的具有复杂精细尺度结构的变量，FourCastNet 的预报精度则优于 ECMWF 综合预报系统。FourCastNet 在不到 2 秒的时间内就能生成一周的预报，比 IFS 快了几个数量级。
-
-##### 模型结构
-
-FourCastNet使用AFNO模型。该模型网络体系结构是为高分辨率输入而设计的，以ViT为骨干网，并结合了李宗义等人提出的傅里叶神经算子(FNO)。该模型学习函数空间之间的映射，从而求解一系列非线性偏微分方程。 AFNO模型的独创性在于，它将空间混合操作转换为傅里叶变换，混合不同令牌的信息，将特征从空域转换为频域，并对频域特征应用全局可学习滤波器。空间混合复杂度有效地降低到O(NlogN)，其中N是token的数量。
-
-##### 数据集准备
-
-曙光新一代机器平台数据集统一存放在 =  /public/onestore/onedatasets/ERA5
-
-天津体验区统一存放在 = /work/home/onescience2025/osdatasets/FourcastNet/
-
-用户如自备数据，则需在conf/config.yaml中指定数据路径，下述路径具体包含内容为：
-
-```
-stats_dir: #均值、标准差
-
-checkpoint_dir: #模型文件存储路径
-train_data_dir: #训练集
-val_data_dir: #验证集
-test_data_dir: #推理集
-```
-
-在训练阶段数据集目录内需确保存在stats、train、val文件夹；
-
-在推理阶段数据集目录内需确保存在stats、test文件夹；
-
-##### 训练
-
-用户如需指定可用卡号，需在终端内根据下述命令指定可用卡号(以使用0号卡和2、3号卡为例，展示2个示例命令)，随后再通过sh脚本进行单机单卡、单机多卡以及多机多卡训练；
-
-```
-export HIP_VISIBLE_DEVICES=0
-export HIP_VISIBLE_DEVICES=2,3
-```
-
-单机单卡训练：
-
-```
-bash train_single_node_single_device.sh
-```
-
-单机多卡训练(默认4卡，可将--nproc_per_node=4中的4改为需要卡数即可)：
-
-```
-bash train_single_node_multi_device.sh
-```
-
-多机多卡训练：
-
-```
-sbatch train_via_slurm.sh
-```
-
-运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
-
-默认每个节点有4卡；
-
-通过修改#SBATCH -N 后面的数字指定节点数，下面以8个节点为例，每个节点4卡，共32卡；
-
-##### 推理
-
-单机单卡推理，推理结果将存放在通目录result/下：
-
-```
-bash infer_single_node_single_device.sh
-```
-
-误差计算，计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
-
-```
-python result.py
-```
-##### 模型快速部署测试方法
-
-本节提供随机数据生成，便于用户快速部署模型，进行训练-推理测试。
-
-```
-import numpy as np
-import h5py
-import os
-import sys
-from onescience.utils.fcn.YParams import YParams
-
-SHAPE, CHUNKS, DTYPE = (30, 20, 721, 1440), (1, 1, 721, 1440), "float32"
-# 20可以自行设置，该数字要与config中channels的数量对应即可
-def create_h5_files():
-    for i in range(2):
-        filename = f"{cfg.train_data_dir}/{2000+i}.h5"
-        with h5py.File(filename, "w") as f:
-            f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS, data=np.random.randn(*SHAPE).astype(DTYPE))
-        print(f"生成文件: {filename}")
-
-    filename = f"{cfg.val_data_dir}/2003.h5"
-    with h5py.File(filename, "w") as f:
-        f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS, data=np.random.randn(*SHAPE).astype(DTYPE))
-    print(f"生成文件: {filename}")
-
-    filename = f"{cfg.test_data_dir}/2004.h5"
-    with h5py.File(filename, "w") as f:
-        f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS, data=np.random.randn(*SHAPE).astype(DTYPE))
-    print(f"生成文件: {filename}")
-
-
-def get_stats():
-    # 生成随机数组，第2个维度的20要与上面的第2个维度保持一致即可
-    arr = np.random.randn(1, 20, 1, 1).astype(np.float32)
-    # 保存数据
-    np.save(f'{cfg.stats_dir}/global_stds.npy', arr)
-    np.save(f'{cfg.stats_dir}/global_means.npy', arr)
-
-    print(f"已保存到 stats 目录,shape: {arr.shape}, dtype: {arr.dtype}")
-
-
-if __name__ == "__main__":
-    current_path = os.getcwd()
-    sys.path.append(current_path)
-
-    config_file_path = os.path.join(current_path, 'conf/config.yaml')
-    # fourcastnet
-    cfg = YParams(config_file_path, 'fourcastnet')
-
-    create_h5_files()
-
-    get_stats()
-```
-
-**模型保存：**
-
-修改conf/config.yaml文件中max_epoch为1，该方法用于快速测试训练流程及权重保存方法，便于后续推理测试。
-``` 
-max_epoch: 1 
-```
-单机单卡训练一轮，此步骤只为保存模型文件；
-```
-bash train_single_node_single_device.sh
-```
-
-**推理测试：**
-
-本方法除测试推理代码外，还提供耗时统计功能。
-
-单机单卡推理，推理结果将存放在通目录result/下；
-
-在inference.py中对代码做如下修改以统计推理耗时，其中包括总耗时和DCU计算耗时；
-
-```
-import time                      # 1.添加代码
-start_time =time.perf_counter()  # 1.添加代码
-
-import torch
-import os
-
-... ...
-
-fourcastnet_model.eval()
-
-DCU_TIME = 0 # 2.添加代码
-
-
-with torch.no_grad():
-    for j, data in enumerate(test_dataloader):
-        invar = data[0].to("cuda:0", dtype=torch.float32)
-        outvar = data[1].to("cuda:0", dtype=torch.float32)
-        invar = invar[:, :, :-1, :]
-        outvar = outvar[:, :, :-1, :]
-
-        st = time.perf_counter()             # 3.添加代码
-        outvar_pred = fourcastnet_model(invar)
-        DCU_TIME += time.perf_counter()- st  # 4.添加代码
-        
-        print(f'infer process: {j+1}/{len(test_dataloader)}')
-        # pred.append(outvar_pred.cpu().numpy())  # 5.注释代码
-        # label.append(outvar.cpu().numpy())      # 5.注释代码
-
-
-print(f'total DCU time cost {DCU_TIME : .4f}')        # 6.添加代码
-end_time = time.perf_counter()                        # 6.添加代码
-print(f'total time cost {end_time - start_time:.4f}') # 6.添加代码
-
-# 7.注释代码     
-# pred = np.concatenate(pred, axis=0)
-# label = np.concatenate(label, axis=0)
-# print(pred.shape, label.shape)
-# os.makedirs('result/', exist_ok=True)
-# np.save("result/pred", pred)
-# np.save("result/label", label)
-```
-
-运行推理脚本
-```
-bash infer_single_node_single_device.sh
-```
-##### 在超算互联网使用
-
-商品地址： https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=MODEL&id=1872488521565286401&resource=MODEL
-
-##### 许可证
-
-FourCastNet项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
 #### NowcastNet
 
@@ -758,45 +694,29 @@ FourCastNet项目（包括代码和模型参数）在[Apache 2.0](https://github
 
 ##### 数据集准备
 
-曙光新一代机器平台数据集统一存放在 =  /public/onestore/onedatasets/ERA5
+onf/config.yaml默认为本地路径，注释后为曙光新一代机器平台(BW1000)数据集存放路径(真实ERA5数据)
 
-天津体验区统一存放在 = /work/home/onescience2025/osdatasets/pangu_weather/dataset 
+若使用真实数据可将对应路径替换为config中 #后的路径
 
-用户如自备数据，则需在conf/config.yaml中指定数据路径，下述路径具体包含内容为：
+临时数据生成可通过下述python文件得到，需确认config中为本地路径、加载DTK环境以及conda环境，DTK及conda环境加载方法可参考“训练”章节内shell脚本内容。
 
 ```
-stats_dir: #均值、标准差
-mask_dir: #陆地掩码
-checkpoint_dir: #模型文件存储路径
-train_data_dir: #训练集
-val_data_dir: #验证集
-test_data_dir: #推理集
+python tmp_data_generation.py
 ```
 
-在训练阶段数据集目录内需确保存在static、stats、train、val四个文件夹；
-
-在推理阶段数据集目录内需确保存在static、stats、test三个文件夹；
-
-执行训练过程前，先通过"python get_stas.py"获取均值、标准差文件用于后续归一化(推理过程也需确保存在这两个文件)；
+若使用自备数据集则将路径进行对应修改
 
 ##### 训练
 
+训练脚本中的相关参数以曙光新一代机器平台(BW1000)为例设置，例如队列名称、DTK环境、conda环境等，若在其他平台则需按照相应平台进行修改；同时，通过注释方式在底部添加天津体验区K100AI环境脚本，可通过解除注释运行。
 
-
-用户如需指定可用卡号，需在终端内根据下述命令指定可用卡号(以使用0号卡和2、3号卡为例，展示2个示例命令)，随后再通过sh脚本进行单机单卡、单机多卡以及多机多卡训练；
-
-```
-export HIP_VISIBLE_DEVICES=0
-export HIP_VISIBLE_DEVICES=2,3
-```
-
-单机单卡训练：
+单机单卡训练脚本运行方式如下：
 
 ```
 bash train_single_node_single_device.sh
 ```
 
-单机多卡训练(默认4卡，可将--nproc_per_node=4中的4改为需要卡数即可)：
+单机多卡训练(默认8卡)：
 
 ```
 bash train_single_node_multi_device.sh
@@ -809,330 +729,8 @@ sbatch train_via_slurm.sh
 ```
 
 运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
-
-默认每个节点有4卡；
-
-通过修改#SBATCH -N 后面的数字指定节点数，下面以8个节点为例，每个节点4卡，共32卡；
-
-若没有该文件，则参考下述命令手动创建即可；
-
-conda激活的环境需自行指定。
-
-```
-#!/bin/bash
-#SBATCH -p k100ai
-#SBATCH -N 8
-#SBATCH --gres=dcu:4
-#SBATCH --cpus-per-task=32
-#SBATCH --ntasks-per-node=1
-#SBATCH -J pangu_weather
-#SBATCH -o logs/%j.out
-#SBATCH -e logs/%j.out
-
-unset ROCBLAS_TENSILE_LIBPATH
-echo "START TIME: $(date)"
-
-module purge
-
-source ~/conda.env
-conda activate pangu_weather
-module load compiler/dtk/25.04
-
-which python
-which hipcc
-
-export NCCL_IB_HCA=mlx5_0
-export NCCL_SOCKET_IFNAME=ib0
-export HSA_FORCE_FINE_GRAIN_PCIE=1
-export OMP_NUM_THREADS=1
-export HIP_VISIBLE_DEVICES=0,1,2,3
-nodes=$(scontrol show hostnames $SLURM_JOB_NODELIST)
-nodes_array=($nodes)
-
-# 第一个节点的地址
-master_addr=${nodes_array[0]}
-
-# 主节点的端口（可以根据需要调整）
-master_port=29500
-
-# 在每个节点上启动 torchrun
-echo SLURM_NNODES=$SLURM_NNODES
-echo master_addr=$master_addr
-echo master_port=$master_port
-
-srun --nodes=$SLURM_NNODES --ntasks=$SLURM_NNODES torchrun \
-            --nnodes=$SLURM_NNODES \
-            --node_rank=$SLURM_NODEID \
-            --nproc_per_node=4 \
-            --rdzv_id=$SLURM_JOB_ID \
-            --rdzv_backend=c10d \
-            --rdzv_endpoint=$master_addr:$master_port \
-            train_pangu_era5.py
-```
-
-单机单卡推理，推理结果将存放在通目录result/下：
-
-```
-python inference.py
-```
-
-误差计算，计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
-
-```
-python result.py
-```
-
-##### 在超算互联网使用
-
-商品地址：暂未上线
-
-##### 许可证
-
-Pangu_weather项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
-
-
-
-#### FengWu
-
-##### 模型简介
-
-如何提高天气预报的时效和准确度，一直是业内的重点课题。随着近年来全球气候变化加剧，极端天气频发，各界对天气预报的时效和精度的期待更是与日俱增。2023年4月7日，上海人工智能实验室联合中国科学技术大学、上海交通大学、南京信息工程大学、中国科学院大气物理研究所及上海中心气象台发布全球中期天气预报大模型“风乌”。基于多模态和多任务深度学习方法构建，AI大模型“风乌”首次实现在高分辨率上对核心大气变量进行超过10天的有效预报，并在80%的评估指标上超越模型GraphCast[1]。此外，“风乌”仅需30秒即可生成未来10天全球高精度预报结果，在效率上大幅优于传统模型。
-
-
-
-##### 模型结构
-
-“风乌”采用多模态神经网络和多任务自动均衡权重解决多种大气变量表征和相互影响的问题。其针对的大气变量包括：位势、湿度、纬向风速、经向风速、温度以及地表等。“风乌”将这些大气变量看作多模态信息，使用多模态网络结构可以更好地处理这些信息。
-
-研究团队从多任务问题的角度出发，自动学习每个大气变量的重要性，使得多个大气变量之间能够更好地协同优化。为了优化“风乌”的多步预测结果，研究团队提出了“缓存回放”（replay buffer）策略，减少自回归预测误差，提高长期预测的性能。
-
-##### 数据集准备
-
-曙光新一代机器平台数据集统一存放在 =  /public/onestore/onedatasets/ERA5
-
-天津体验区统一存放在 = /work/home/onescience2025/osdatasets/FengWu/
-
-用户如自备数据，则需在conf/config.yaml中指定数据路径，下述路径具体包含内容为：
-
-```
-stats_dir: #均值、标准差
-
-checkpoint_dir: #模型文件存储路径
-train_data_dir: #训练集
-val_data_dir: #验证集
-test_data_dir: #推理集
-```
-
-在训练阶段数据集目录内需确保存在stats、train、val文件夹；
-
-在推理阶段数据集目录内需确保存在stats、test文件夹；
-
-##### 训练
-
-用户如需指定可用卡号，需在终端内根据下述命令指定可用卡号(以使用0号卡和2、3号卡为例，展示2个示例命令)，随后再通过sh脚本进行单机单卡、单机多卡以及多机多卡训练；
-
-```
-export HIP_VISIBLE_DEVICES=0
-export HIP_VISIBLE_DEVICES=2,3
-```
-
-单机单卡训练：
-
-```
-bash train_single_node_single_device.sh
-```
-
-单机多卡训练(默认4卡，可将--nproc_per_node=4中的4改为需要卡数即可)：
-
-```
-bash train_single_node_multi_device.sh
-```
-
-多机多卡训练：
-
-```
-sbatch train_via_slurm.sh
-```
-
-运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
-
-默认每个节点有4卡；
-
-通过修改#SBATCH -N 后面的数字指定节点数，下面以8个节点为例，每个节点4卡，共32卡；
 
 ##### 推理
-
-单机单卡推理，推理结果将存放在通目录result/下：
-
-```
-bash infer_single_node_single_device.sh
-```
-
-误差计算，计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
-
-```
-python result.py
-```
-
-##### 模型快速部署测试方法
-
-本节提供随机数据生成，便于用户快速部署模型，进行训练-推理测试。
-
-```
-import numpy as np
-import h5py
-import os
-import sys
-from onescience.utils.fcn.YParams import YParams
-
-SHAPE, CHUNKS, DTYPE = (30, 189, 721, 1440), (1, 189, 721, 1440), "float32"
-def create_h5_files():
-    for i in range(2):
-        filename = f"{cfg.train_data_dir}/{2000+i}.h5"
-        with h5py.File(filename, "w") as f:
-            f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS, data=np.random.randn(*SHAPE).astype(DTYPE))
-        print(f"生成文件: {filename}")
-
-    filename = f"{cfg.val_data_dir}/2003.h5"
-    with h5py.File(filename, "w") as f:
-        f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS, data=np.random.randn(*SHAPE).astype(DTYPE))
-    print(f"生成文件: {filename}")
-
-    filename = f"{cfg.test_data_dir}/2004.h5"
-    with h5py.File(filename, "w") as f:
-        f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS, data=np.random.randn(*SHAPE).astype(DTYPE))
-    print(f"生成文件: {filename}")
-
-
-def get_stats():
-    arr = np.random.randn(1, 189, 1, 1).astype(np.float32)
-    # 保存数据
-    np.save(f'{cfg.stats_dir}/global_stds.npy', arr)
-    np.save(f'{cfg.stats_dir}/global_means.npy', arr)
-
-    print(f"已保存到 stats 目录,shape: {arr.shape}, dtype: {arr.dtype}")
-
-
-if __name__ == "__main__":
-    current_path = os.getcwd()
-    sys.path.append(current_path)
-
-    config_file_path = os.path.join(current_path, 'conf/config.yaml')
-    # fourcastnet
-    cfg = YParams(config_file_path, 'fourcastnet')
-
-    create_h5_files()
-
-    get_stats()
-```
-
-**模型保存：**
-
-修改conf/config.yaml文件中max_epoch为1，该方法用于快速测试训练流程及权重保存方法，便于后续推理测试。
-
-``` 
-max_epoch: 1 
-```
-
-单机单卡训练一轮，此步骤只为保存模型文件；
-
-```
-bash train_single_node_single_device.sh
-```
-
-##### 许可证
-
-FengWu项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
-
-
-
-#### Fuxi
-
-##### 模型简介
-
-Fuxi模型是由复旦大学的研究人员开发的一个基于数据驱动的全球天气预报模型，它摒弃了传统复杂的微分方程，转而通过多阶段机器学习架构，可提供15天的全球预报。时间分辨率为6小时，空间分辨率为0.25°，相当于赤道附近约25公里 x 25公里的范围，使用ECMWF39年的ERA5再分析数据集训练，在15天预报尺度上实现了效率与精度的双重突破。
-
-##### 模型结构
-
-基本的伏羲模型体系结构由三个主要组件组成，Cube Embedding、U-Transformer(Swin-Transformer)和全连接层。输入数据结合了上层空气和地表变量，并创建了一个维度为69×720×1440的数据立方体，以一个时间步作为一个step。高维输入数据通过联合时空Cube Embedding进行维度缩减，转换为C×180×360。Cube Embedding的主要目的是减少输入数据的时空维度，减少冗余信息。随后，U-Transformer处理嵌入数据，并使用简单的全连接层进行预测，输出首先被重塑为69×720×1440。
-
-##### 数据集准备
-
-曙光新一代机器平台数据集统一存放在 =  /public/onestore/onedatasets/ERA5
-
-天津体验区统一存放在 = /work/home/onescience2025/osdatasets/Fuxi/
-
-用户如自备数据，则需在conf/config.yaml中指定数据路径，下述路径具体包含内容为：
-
-```
-stats_dir: #均值、标准差
-
-checkpoint_dir: #模型文件存储路径
-train_data_dir: #训练集
-val_data_dir: #验证集
-test_data_dir: #推理集
-```
-
-##### 训练
-
-用户如需指定可用卡号，需在终端内根据下述命令指定可用卡号(以使用0号卡和2、3号卡为例，展示2个示例命令)，随后再通过sh脚本进行单机单卡、单机多卡以及多机多卡训练；
-
-```
-export HIP_VISIBLE_DEVICES=0
-export HIP_VISIBLE_DEVICES=2,3
-```
-
-fuxi分为4个版本，base、short、medium、以及long，分别对应单步预测、短期(5天)预测、中期(10天)预测、长期(15天)预测。
-
-其中，base版本使用t和t+1时刻预测t+2时刻，short版本则是通过t和t+1预测t+2后，通过t+1和t+2预测值迭代预测t+3，以此迭代到t+23时刻(默认时间分辨率为6小时，20时刻共5天)；
-
-medium版本使用的输入数据通过short预测得到，即通过short预测到t+23、t+24作为输入，预测t+25，以此迭代到t+46(共5天)；
-
-long版本使用的输入数据通过medium得到，随后进行迭代预测。
-
-short、medium、long微调时与graphcast同样，不断改变输入步长进行微调，以short为例，通过将迭代预测步长从2缓慢增长到12(即每次以第几步为最终目标)，再跳跃至20，实现微调，medium和long同理。
-
-因此fuxi的整个训练流程与其他模型有所差异，具体顺序如下：
-
-**训练base模型--->微调short模型--->推理short模型--->微调medium模型--->推理medium模型--->微调long模型--->推理long模型**；
-
-base模型推理只需安排在训练base模型之后即可，无必要顺序；
-
-所有训练(微调)脚本整合在一起，根据单机单卡(train_single_node_single_device.sh)、单机多卡(train_single_node_multi_device.sh)以及集群训练(train_via_slurm.sh)分为3个文件，执行方式如下：
-
-单机单卡训练：
-
-```
-bash train_single_node_single_device.sh
-```
-
-单机多卡训练(默认4卡，可将--nproc_per_node=4中的4改为需要卡数即可)：
-
-```
-bash train_single_node_multi_device.sh
-```
-
-多机多卡训练：
-
-```
-sbatch train_via_slurm.sh
-```
-
-运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
-
-默认每个节点有4卡；
-
-通过修改#SBATCH -N 后面的数字指定节点数；
-
-在3个训练脚本末尾均包含4个训练py文件，按照顺序依次执行并注释其余3个文件名即可；
-
-默认提供的脚本中以训练base文件为例，注释其余3个训练脚本。
-
-
-
-##### 推理
-
-fuxi推理需要按照一定顺序，具体参考上一节的顺序介绍，推理脚本末尾同样包含4个文件，按照先后顺序执行即可；
 
 单机单卡推理，推理结果将存放在通目录result/下：
 
@@ -1142,134 +740,24 @@ bash infer_single_node_single_device.sh
 
 ##### 误差计算
 
-base模型的误差可以通过下述脚本计算，方法为计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
+计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
 
 ```
 python result.py
 ```
 
-short、medium、long微调模型的误差通过result_three_mode.py计算，同样给出所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
-
-```
-python result_three_mode.py
-```
-
-
-
 ##### 模型快速部署测试方法
 
-本节提供随机数据生成，便于用户快速部署模型，进行训练-推理测试。
+在train_pan gu.py中的第87/129行“for j, data in enumerate(train_dataloader/val_dataloader):”的下一行添加下述代码来实现快速截断，同时，将config.yaml中max_epoch设为1实现快速得到模型权重文件
 
 ```
-import numpy as np
-import h5py
-import os
-import sys
-from onescience.utils.fcn.YParams import YParams
-
-SHAPE, CHUNKS, DTYPE = (120, 70, 721, 1440), (1, 70, 721, 1440), "float32"
-def create_h5_files():
-    for i in range(2):
-        filename = f"{cfg.train_data_dir}/{2000+i}.h5"
-        with h5py.File(filename, "w") as f:
-            f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS, data=np.random.randn(*SHAPE).astype(DTYPE))
-        print(f"生成文件: {filename}")
-
-    filename = f"{cfg.val_data_dir}/2003.h5"
-    with h5py.File(filename, "w") as f:
-        f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS, data=np.random.randn(*SHAPE).astype(DTYPE))
-    print(f"生成文件: {filename}")
-
-    filename = f"{cfg.test_data_dir}/2004.h5"
-    with h5py.File(filename, "w") as f:
-        f.create_dataset("fields", SHAPE, DTYPE, chunks=CHUNKS, data=np.random.randn(*SHAPE).astype(DTYPE))
-    print(f"生成文件: {filename}")
-
-
-def get_stats():
-    arr = np.random.randn(1, 70, 1, 1).astype(np.float32)
-    # 保存数据
-    np.save(f'{cfg.stats_dir}/global_stds.npy', arr)
-    np.save(f'{cfg.stats_dir}/global_means.npy', arr)
-
-    print(f"已保存到 stats 目录,shape: {arr.shape}, dtype: {arr.dtype}")
-
-
-if __name__ == "__main__":
-    current_path = os.getcwd()
-    sys.path.append(current_path)
-
-    config_file_path = os.path.join(current_path, 'conf/config.yaml')
-    # fourcastnet
-    cfg = YParams(config_file_path, 'fourcastnet')
-
-    create_h5_files()
-
-    get_stats()
-```
-
-生成数据后，由于训练+微调模型较多，下面按照执行顺序提供快速部署测试方法，主要依赖break断点退出来加速整个过程。
-
-在train_fuxi_base.py的100行以及130行附近加入break，在160行附近加入exit()退出函数，能够检测训练正常进行以及快速跳过后续训练，便于保存模型；
-
-train_fuxi_short.py、train_fuxi_medium.py、train_fuxi_long.py同理在相应位置加入2个break以及exit()，具体行号可能有所差异，但上下文基本一致，下述为相关代码段及前后文。
-
-```
-  ...
-  ...
-fuxi_model.train()
-train_loss = 0
-batch_start_time = time.time()
-for j, data in enumerate(train_dataloader):
-    if j == 10: # 新增代码便于快速测试
-      	break
-    invar = data[0].to(local_rank, dtype=torch.float32) # B, T, C, H, W
-    invar = invar.permute(0, 2, 1, 3, 4) # B, C, T, H, W
-  ...
-  ...
-with torch.no_grad():
-  for j, data in enumerate(val_dataloader):
-      if j == 10: # 新增代码便于快速测试
-          break
-      invar = data[0].to(local_rank, dtype=torch.float32) # B, T, C, H, W
-      invar = invar.permute(0, 2, 1, 3, 4) # B, C, T, H, W
-  ...
-  ...
-if valid_loss < best_valid_loss:
-  best_valid_loss = valid_loss
-  best_loss_epoch = epoch
-  world_rank == 0 and save_checkpoint(
-      fuxi_model,
-      optimizer,
-      scheduler,
-      best_valid_loss,
-      best_loss_epoch,
-      cfg.checkpoint_dir,
-  )
-  is_save_ckp = True
-  exit()# 新增代码便于快速测试
-```
-
-在inference_fuxi_short.py、inference_fuxi_medium.py、inference_fuxi_long.py的25行附近加入break，快速跳过重复迭代预测的过程，加速推理
-
-```
-  ...
-  ...
-invar = invar.permute(0, 2, 1, 3, 4) # B, C, T, H, W
-outvar = data[1].to('cuda:0', dtype=torch.float32)
-for t in range(step):
-    if t > 1:# 新增代码便于快速测试
-        break
-    outvar_pred = model(invar)
-    invar[:, :, 0] = invar[:, :, -1]
-    invar[:, :, -1] = outvar_pred
-  ...
-  ...
+if j == 1:
+    break
 ```
 
 ##### 许可证
 
-Fu xi项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
+Pangu_weather项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
 
 
