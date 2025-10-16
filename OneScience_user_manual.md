@@ -384,7 +384,7 @@ FengWu项目（包括代码和模型参数）在[Apache 2.0](https://github.com/
 
 ##### 模型简介
 
-FourCastNet 是傅立叶预报神经网络的简称，它是一个全球数据驱动天气预报模型，能以 0.25∘ 的分辨率提供准确的全球中短程预报。FourCastNet 可准确预报高分辨率、快速时间尺度的变量，如地表风速、降水和大气水汽。它对规划风能资源、预测热带气旋和大气河流等极端天气事件具有重要意义。对于大尺度变量，FourCastNet 可在短时间内达到最先进的数值天气预报（NWP）模式 ECMWF 综合预报系统（IFS）的预报精度，而对于包括降水在内的具有复杂精细尺度结构的变量，FourCastNet 的预报精度则优于 ECMWF 综合预报系统。FourCastNet 在不到 2 秒的时间内就能生成一周的预报，比 IFS 快了几个数量级。
+FourCastNet 是傅立叶预报神经网络的简称，它是一个全球数据驱动天气预报模型，能以 0.25∘ 的分辨率提供准确的全球中短程预报。FourCastNet 可准确预报高分辨率、快速时间尺度的变量，如地表风速、降水和大气水汽。它对规划风能资源、预测热带气旋、热带气旋和大气河流等极端天气事件具有重要意义。对于大尺度变量，FourCastNet 可在短时间内达到最先进的数值天气预报（NWP）模式 ECMWF 综合预报系统（IFS）的预报精度，而对于包括降水在内的具有复杂精细尺度结构的变量，FourCastNet 的预报精度则优于 ECMWF 综合预报系统。FourCastNet 在不到 2 秒的时间内就能生成一周的预报，比 IFS 快了几个数量级。
 
 ##### 模型结构
 
@@ -599,22 +599,17 @@ python compute_time_diff_std.py
 python get_data_json.py
 ```
 
-##### 训练 
+##### 训练
 
-用户如需指定可用卡号，需在终端内根据下述命令指定可用卡号(以使用0号卡和2、3号卡为例，展示2个示例命令)，随后再通过sh脚本进行单机单卡、单机多卡以及多机多卡训练；
+训练脚本中的相关参数以曙光新一代机器平台(BW1000)为例设置，例如队列名称、DTK环境、conda环境等，若在其他平台则需按照相应平台进行修改；同时，通过注释方式在底部添加天津体验区K100AI环境脚本，可通过解除注释运行。
 
-```
-export HIP_VISIBLE_DEVICES=0
-export HIP_VISIBLE_DEVICES=2,3
-```
-
-单机单卡训练：
+单机单卡训练脚本运行方式如下：
 
 ```
 bash train_single_node_single_device.sh
 ```
 
-单机多卡训练(默认4卡，可将--nproc_per_node=4中的4改为需要卡数即可)：
+单机多卡训练(默认8卡)：
 
 ```
 bash train_single_node_multi_device.sh
@@ -627,8 +622,6 @@ sbatch train_via_slurm.sh
 ```
 
 运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
-
-默认每个节点有4卡，不同集群可以修改#SBATCH --gres=dcu:4数量、export HIP_VISIBLE_DEVICES=0,1,2,3可见卡数以及torchrun中的--nproc_per_node=4数量；
 
 ##### 微调
 
@@ -684,6 +677,7 @@ if j == 1:
 Graphcast项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
 
+
 #### NowcastNet
 
 
@@ -722,7 +716,7 @@ python tmp_data_generation.py
 bash train_single_node_single_device.sh
 ```
 
-单机多卡训练(默认4卡，可将--nproc_per_node=4中的4改为需要卡数即可)：
+单机多卡训练(默认8卡)：
 
 ```
 bash train_single_node_multi_device.sh
@@ -783,7 +777,9 @@ Protenix是字节跳动AML AI4Science团队开发的一款基于PyTorch框架的
 
 ##### 数据集准备
 
-该数据集大小约 1T，数据集目录结构如下。
+训练及推理数据集已存放在**`**/public/SothisAI/sharingCenter/data/easyscience/protenix**`**目录，当前环境可访问。  
+
+该数据集大小约 1T，数据集目录结构如下，数据集路径由**`**./configs/configs_data.py**`**文件中**`** DATA_ROOT_DIR**`** 指定。
 
 ```shell
 ├── components.v20240608.cif  *# ccd源文件，可用于推理*
@@ -798,9 +794,9 @@ Protenix是字节跳动AML AI4Science团队开发的一款基于PyTorch框架的
 └── seq_to_pdb_index.json  *# 序列到PDB ID的映射文件*
 ```
 
-微调数据集示例列表可查看文件 *onescience/examples/biosciences/protenix/ft_datasets/finetune_subset.txt*。  
+微调数据集示例列表可查看文件 *./ft_datasets/finetune_subset.txt*。  
 
-推理需要输入json文件可参考文件 *onescience/examples/biosciences/protenix/infer_datasets/example.json*。
+推理需要输入json文件可参考文件 *./infer_datasets/example.json*。
 
 ##### 训练
 
