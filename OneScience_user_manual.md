@@ -18,7 +18,13 @@ OneScience是基于先进的深度学习框架打造的科学计算工具包，�
 
 ### 项目地址
 
+github开源地址：
+
 https://github.com/hpccube/OneScience
+
+gitee开源地址：
+
+https://gitee.com/hpccube/onescience
 
 ### 项目架构
 
@@ -31,6 +37,8 @@ https://github.com/hpccube/OneScience
 OneScience应用官方发布店铺：[OneScience科学智能服务](https://www.scnet.cn/ui/mall/detail/shop?id=1846026866430099458)
 
 进入店铺主页，可以在全部商品中查找相关模型，并免费购买使用
+
+
 
 ![image-20250603191142046](./image/image-20250603191142046.png)
 
@@ -60,25 +68,30 @@ DCU平台：
 
 2. DAS软件包安装：使用pip从光合社区下载安装相关包
 
-   `pip install https://download.sourcefind.cn:65024/directlink/4/pytorch/DAS1.5/torch-2.4.1+das.opt2.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl`
+   ```shell
+   pip install https://download.sourcefind.cn:65024/directlink/4/pytorch/DAS1.5/torch-2.4.1+das.opt2.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl
+   pip install https://download.sourcefind.cn:65024/directlink/4/vision/DAS1.5/torchvision-0.19.1+das.opt2.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl
+   pip install  https://download.sourcefind.cn:65024/directlink/4/apex/DAS1.5/apex-1.4.0+das.opt2.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl
+   pip install https://download.sourcefind.cn:65024/directlink/4/onnxruntime/DAS1.5/onnxruntime-1.15.0+das.opt1.dtk2504-cp310-cp310-linux_x86_64.whl
+   pip install https://download.sourcefind.cn:65024/directlink/4/dgl/DAS1.5/dgl-2.2.1+das.opt1.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl
+   ```
 
-   `pip install https://download.sourcefind.cn:65024/directlink/4/vision/DAS1.5/torchvision-0.19.1+das.opt2.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl`
    
-   `pip install  https://download.sourcefind.cn:65024/directlink/4/apex/DAS1.5/apex-1.4.0+das.opt2.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl`
-   
-   `pip install https://download.sourcefind.cn:65024/directlink/4/onnxruntime/DAS1.5/onnxruntime-1.15.0+das.opt1.dtk2504-cp310-cp310-linux_x86_64.whl`
-   
-   `pip install https://download.sourcefind.cn:65024/directlink/4/dgl/DAS1.5/dgl-2.2.1+das.opt1.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl`
 
 ## 2. 安装OneScience
 #### 从pypi或其它公共源安装
 
-`pip install onescience`
-
+```shell
+pip install onescience
+```
 
 #### 源码安装
 
-`pip install .`  -c constraints.txt 
+```shell
+git clone https://github.com/hpccube/OneScience.git
+cd onescience
+pip install .  -c constraints.txt 
+```
 
 # 快速开始
 
@@ -101,53 +114,7 @@ DCU平台：
 >>> print("The shape of output: ", x.shape)
 ```
 
-## slurm提交测试
-
-```
-
-```
-
-
-
-
-
-## AI框架支持
-
-### Pytorch
-
-```
-
-```
-
-
-
-### Jax
-
-```
-
-```
-
-
-
-## 并行框架支持
-
-### DeepSpeed
-
-
-
-```
-
-```
-
-
-
-### Flax
-
-```
-
-```
-
-
+### 
 
 # 多学科案例
 
@@ -2961,7 +2928,7 @@ UMA项目包括（代码和模型参数）在[Apache 2.0](https://github.com/byt
 
 # 实用模型结构
 
-### Graph
+### 
 
 
 
@@ -3026,11 +2993,7 @@ with replace_function(my_model, ['layer1','layer2','layer3','layer4'],dist.world
 
 使用python上下文管理方式，对模型的layer1，layer2，layer3和layer4四个子模块使用checkpoint技术优化训练显存。
 
-### DualpipeV加速技术(赵中宁)
-
-
-
-### 高性能核函数
+### DualpipeV加速技术
 
 
 
@@ -3067,251 +3030,6 @@ cls_ins.apply(model)
 ### 模型精度检查工具
 
 
-
-# Science工作流
-
-
-
-## 地球科学
-
-
-
-## 生命信息
-
-
-
-## 流体仿真
-
-
-
-## 材料科学
-
-
-
-# OneScience智能化
-
-
-
-### 智能体介绍
-
-
-
-
-
-### 基座模型部署
-
-Onescience智能体目前使用了两个基座模型，Qwen2.5-7B-instuct和Qwen3-32B-dense模型。7B的模型可以在单节点单卡部署，32B的模型在单节点4卡k100AI服务器采用tensor并行部署。从测试效果上看，32B模型的推理效果更好，但速度稍慢一些。
-
-另外Qwen3是混合推理模型，可以看到模型的推理和思考过程。
-
-7B模型部署
-
-```shell
-conda activate vllm
-source env_dtk25.04
-python -m vllm.entrypoints.openai.api_server --model "/work/home/onescience2025/.cache/modelscope/hub/Qwen/Qwen2.5-7B-Instruct" --served-model-name "qwen7B"
-```
-
-32B模型部署
-
-```shell
-conda activate vllm
-source env_dtk25.04
-python -m vllm.entrypoints.openai.api_server --model "/work/home/onescience2025/deepseek/qwen3" --served-model-name "qwen3_32B" --tensor-parallel-size 4
-```
-
-
-
-### 功能介绍
-
-#### 功能一：基于RAG的DCU科学应用计算平台使用助手
-
-为了提升科研人员和工程技术人员在使用 DCU科学应用计算平台和Onescience框架过程中的效率和体验，我们构建了一个基于 RAG技术与本地知识库融合的智能助手系统。该助手能够精准理解用户提出的自然语言问题，并结合平台的实际使用文档、工程配置经验和科学计算软件知识，给出专业、上下文相关的解答与建议。
-
-系统依托先进的 RAG 架构，将大语言模型的生成能力与本地化知识检索结合起来，解决了传统问答系统中“生成内容不可靠”与“无法结合私有知识”的痛点。我们通过构建结构化的知识库，涵盖了 DCU 平台的账户管理、作业调度、容器/虚拟环境配置、MPI 分布式计算、GPU 加速编程、常见科学软件使用（如 GROMACS、LAMMPS、Gaussian 等）、性能优化技巧、常见报错诊断等模块，实现了对用户多种使用场景的智能覆盖。
-
-用户只需以自然语言提出问题，例如“如何提交一个使用8张GPU的深度学习作业？”或“为什么我的MPI作业中断在初始化阶段？”，系统就会基于上下文检索相关文档和历史经验，并结合语言模型生成高质量回答，做到“问一句，答到底”。此外，该系统支持多轮对话、代码/配置片段展示、超链接跳转等功能，增强实用性和交互性。
-
-通过本助手系统，我们致力于降低平台使用门槛，减少人工支持负担，加速科研人员对高性能计算资源的掌握与利用，最终提升整个科研平台的服务智能化水平。
-
-##### 使用案例1
-
-**query：MACE单节点运行的命令是什么？**
-
-> [ANSWER]
-> <think>
-> 好的，用户问的是MACE单节点运行的命令是什么。我需要先回想一下知识库里的相关内容。记得在“MACE适配与优化.docx”里有提到单节点运行的指令。让我查一下那个文件。
->
-> 在文件里，有一个Python脚本示例，使用的是`mace_run_train`命令，后面跟着各种参数，比如模型名称、训练文件、设备设置为CUDA。另外还有一个使用`torchrun`的示例，里面包含了分布式训练的参数，但用户问的是单节点，可能不需要分布式设置。
->
-> 需要注意的是，用户可能需要的是最基础的单节点运行命令，不需要多节点配置。所以应该选择不涉及分布式参数的那部分。比如直接运行`mace_run_train`并指定设备为CUDA，同时设置必要的训练参数。另外，文件里还提到了单节点运行的脚本示例，可能需要将路径和参数根据实际情况调整，比如训练数据文件的路径和模型参数。
->
-> 另外，用户可能需要知道如何安装依赖或者环境配置，但问题只问了命令，所以可能不需要详细说明环境部分。但最好还是给出完整的命令示例，包括参数，这样用户可以直接参考。比如：
->
-> python3 mace/scripts/run_train.py \
->     --name='MACE_model' \
->     --model='MACE' \
->     --num_interactions=2 \
->     --num_channels=128 \
->     --max_L=2 \
->     --correlation=3 \
->     --E0s='average' \
->     --r_max=5.0 \
->     --train_file='../data/solvent_xtb_train_200.xyz' \
->     --valid_file='../data/solvent_xtb_test.xyz' \
->     --num_workers=4 \
->     --batch_size=10 \
->     --valid_batch_size=10 \
->     --max_num_epochs=1000 \
->     --loss='weighted' \
->     --error_table='PerAtomRMSE' \
->     --default_dtype='float32' \
->     --device='cuda'
->
-> 同时需要提醒用户根据实际路径和需求调整参数，比如训练文件路径、批次大小等。另外，确保他们已经正确安装了MACE及其依赖项，并配置了CUDA环境。如果用户需要多节点运行，可能需要额外的参数，但当前问题只关注单节点，所以不需要涉及那些内容。
-> </think>
->
-> MACE单节点运行的命令如下（基于文档中的示例配置）：
-> ```bash
-> python3 mace/scripts/run_train.py \
->     --name='MACE_model' \
->     --model='MACE' \
->     --num_interactions=2 \
->     --num_channels=128 \
->     --max_L=2 \
->     --correlation=3 \
->     --E0s='average' \
->     --r_max=5.0 \
->     --train_file='../data/solvent_xtb_train_200.xyz' \
->     --valid_file='../data/solvent_xtb_test.xyz' \
->     --num_workers=4 \
->     --batch_size=10 \
->     --valid_batch_size=10 \
->     --max_num_epochs=1000 \
->     --loss='weighted' \
->     --error_table='PerAtomRMSE' \
->     --default_dtype='float32' \
->     --device='cuda'
-> ```
->
-> ### 关键参数说明：
-> 1. **模型配置**：`--model='MACE'` 指定模型类型，`--num_interactions` 和 `--num_channels` 定义模型结构。
-> 2. **训练数据**：`--train_file` 和 `--valid_file` 需替换为实际的训练/验证数据路径。
-> 3. **设备设置**：`--device='cuda'` 表示使用GPU加速（需确保CUDA环境配置正确）。
-> 4. **其他参数**：如 `--batch_size`、`--max_num_epochs` 等需根据硬件资源和任务需求调整。
->
-> ### 注意事项：
-> - 需提前安装MACE依赖（如`ase`、`torch`等），并配置好DCU/GPU环境。
-> - 若需分布式训练（多节点/多卡），需结合`torchrun`和SLURM配置（文档中提供了多节点适配示例）。
-
-##### 使用案例2
-
-```
-query：Lammps在HIP上的编译命令是什么？
-```
-
-> [ANSWER]
-> <think>
-> 好的，用户问的是Lammps在HIP上的编译命令是什么。我需要先查看提供的知识库内容，找到相关的编译命令。
->
-> 在知识库中，有一个名为“Lammps编译命令.docx”的文件，里面详细记录了使用HIP进行编译的cmake命令。具体来说，用户需要的是HIP部分的编译指令。
->
-> 打开该文件后，可以看到HIP编译的cmake命令，包括各种参数如-DCMAKE_CXX_COMPILER=hipcc、-DHIP_ARCH=gfx936等。需要将这些参数整理成用户容易理解的格式，并确保没有遗漏关键部分。
->
-> 同时，需要注意用户可能需要的不仅仅是命令本身，可能还需要一些解释，比如各个参数的作用，或者编译后的安装路径。不过根据问题，用户主要询问的是编译命令，所以重点放在命令的正确性上。
->
-> 另外，检查是否有其他相关文件提到Lammps的编译，比如是否有不同版本或不同环境下的编译命令。但根据现有知识库，只有这一个文件相关，所以主要参考这个。
->
-> 确认命令中的路径是否正确，比如-DCMAKE_INSTALL_PREFIX=./lammps-install，用户可能需要根据实际情况调整路径。此外，确保所有必要的参数都已包含，如启用GPU支持、指定HIP架构等。
->
-> 最后，将编译命令以清晰的方式呈现给用户，并可能附上简要说明，帮助用户理解每个参数的作用，确保他们能够正确执行编译过程。
-> </think>
->
-> 在HIP架构下编译Lammps的cmake命令如下：
->
-> ```bash
-> cmake -C ../cmake/presets/kokkos-hip.cmake \
->         -C ../cmake/presets/most.cmake   \
->         -C ../cmake/presets/hip.cmake \
->         ../cmake  \
->         -DCMAKE_INSTALL_PREFIX=./lammps-install \
->         -DCMAKE_CXX_COMPILER=hipcc \
->         -DCMAKE_C_COMPILER=hipcc  \
->         -DLAMMPS_MACHINE=mpi  \
->         -DBUILD_SHARED_LIBS=on  \
->         -DBUILD_MPI=yes -DBUILD_TOOLS=yes \
->         -DFFT=FFTW3    \
->         -DFFTW3_LIBRARY=/public/home/hpc_test/compiler/fftw-3.3.8/double/gnu/lib/libfftw3.so   \
->         -DFFTW3_INCLUDE_DIR=/public/home/hpc_test/compiler/fftw-3.3.8/double/gnu/include/   \
->         -DPKG_GPU=yes \
->         -DGPU_API=hip  \
->         -DHIP_ARCH=gfx936 \
->         -DKokkos_ARCH_gfx936=ON
-> ```
->
-> 关键参数说明：
-> 1. `-DHIP_ARCH=gfx936`：指定目标DCU架构型号
-> 2. `-DGPU_API=hip`：启用HIP后端
-> 3. FFTW3路径需要根据实际环境调整
-> 4. `PKG_GPU=yes`：启用GPU加速功能
-> 5. 安装路径可通过`-DCMAKE_INSTALL_PREFIX`参数自定义
->
-> 编译完成后需执行`make`和`make install`进行构建和安装。实际使用时需要确保HIP编译环境（hipcc）和相关依赖库已正确安装。
-
-相关回复内容都是从我们的知识库文档中检索回复，可以大幅度提升DCU计算平台的使用效率。
-
-#### 功能二：蛋白质预测agent服务
-
-本项目基于 vLLM 部署了高效的大语言模型推理服务，并在其之上构建了一个专注于蛋白质结构预测的智能 Agent 系统。该系统结合多种专业工具，集成了 AlphaFold3 的蛋白质结构推理能力，能够支持从蛋白质序列到三维结构的自动预测流程，面向生物计算、药物设计和结构生物学等科研场景。
-
-Agent 以大语言模型为核心，通过 Tool 使用机制调用 AlphaFold3 推理接口，使用户能够以自然语言直接发起结构预测请求，例如“请预测这个蛋白的结构”或“帮我分析一个突变对结构的影响”，系统会智能解析、调用工具并返回结构可视化结果或 PDB 文件链接。整体架构兼具灵活性与可扩展性，可进一步支持结构分析、功能注释、数据库检索等插件能力。
-
-通过该项目，我们实现了蛋白质结构预测流程的智能化与自动化，探索了大模型在生命科学领域的应用边界，降低了生物结构建模的技术门槛，提升了科研效率。
-
-##### 使用案例
-
-user query: 请帮我预测蛋白质结果，文件路径是/work/home/onescience2025/panpy/af3/alphafold3/af_input/7r6r_data.json
-
-> bot response:
-> [TOOL_CALL] print_wait
-> {}alphafold3正在推理，请等待
->
-> [TOOL_RESPONSE] print_wait
-> {output: "alphafold3正在推理，请等待"}
-> 已经开始蛋白质预测，请稍候。您的预测结果将保存在以下路径：/work/home/onescience2025/panpy/af3/alphafold3/output/7r6r_result.pdb。预测完成后，您想要查看可视化结果吗？
-
-
-
-user query: 请帮我预测蛋白质结果，文件路径是/work/home/onescience2025/panpy/af3/alphafold3/af_input/7r6r_data.json
-
-> bot response:
-> [TOOL_CALL] af3_infer
-> {"input_json_file": "/work/home/onescience2025/panpy/af3/alphafold3/af_input/7r6r_data.json"}
-> [TOOL_RESPONSE] af3_infer
-> {state: "done", result: "af3 results in ./af_output"}
-> 蛋白质预测已完成，预测结果保存在：/work/home/onescience2025/panpy/af3/alphafold3/output/7r6r_result.pdb。您想要查看可视化结果吗？
-
-
-
-请你帮我把可视化结果放到这个路径下/work/home/onescience2025/deepseek/agent/qwenagent_demo
-
-> bot response:
-> [TOOL_CALL] af3_show
-> {"file_location": "/work/home/onescience2025/deepseek/agent/qwenagent_demo"}
-> [TOOL_RESPONSE] af3_show
-> {state: "done", result: "/work/home/onescience2025/deepseek/agent/qwenagent_demo/f83f3dc4be.html"}
-> 可视化结果已生成，保存在路径：/work/home/onescience2025/deepseek/agent/qwenagent_demo/f83f3dc4be.html。
-
-#### 功能三：科研任务Agent服务
-本项目基于 vLLM 部署了高效的大语言模型推理服务，并在其之上构建一套通用智能体系统。该系统旨在集成科研领域工具、文献和数据以支持科研任务的研发、知识的获取和疑难问题的解决。
-目前该系统已经集成了molsculptor工具，可通过该工具进行分子结构预测。
-
-##### 使用案例
-> from agent import OnescienceAgent
-> agent = OnescienceAgent(job_name="small_molecule_design", llm_server="http://a02r2n09:8000/v1", log_dir="./logs")
-> agent.run("请使用2个搜索步数帮我设计一个蛋白小分子结构，各参数初始化的配置文件路径为'./application/molsculptor/config.ini")
-
-实际应用的过程中llm_server地址需要根据实际地址进行修改。执行的任务如果有配置文件，请输入正确的路径。
 
 
 
