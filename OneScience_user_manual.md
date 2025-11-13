@@ -53,7 +53,7 @@ OneScience应用官方发布店铺：[OneScience科学智能服务](https://www.
 
 
 
-# 自定义安装与配置（安装过程需要加下领域安装）
+# 自定义安装与配置
 
 ## 1. 依赖安装
 
@@ -151,7 +151,7 @@ pip install .  -c constraints.txt
 
 #### Oceancast
 
-##### 模型简介
+**模型简介**
 
 该项目实现海浪(海流)细时空分辨率预测，模型参照 [FourCastNet：使用自适应傅里叶神经算子的全球数据驱动高分辨率天气模型](https://arxiv.org/abs/2202.11214) 的代码构建。<br>
 
@@ -161,11 +161,11 @@ OceanCast 可准确预测高分辨率、快速时间尺度变量，例如海浪�
 
 通过修改conf/oceancast.yaml中待预测的input/output_type，可切换海浪/海流/洋流预报模型
 
-##### 模型结构
+**模型结构**
 
 主要参考FourCastNet中基于傅里叶算子的AFNO网络结构
 
-##### 数据集准备
+**数据集准备**
 
 天津集群数据集目录 = /work/home/onescience2025/osdatasets/oceancast/data
 
@@ -191,7 +191,7 @@ current_data_path: 'xx/'===========》进行洋流预测时存放洋流数据的
 
 
 
-##### 训练
+**训练**
 
 用户如需指定可用卡号，需在终端内根据下述命令指定可用卡号(以使用0号卡和2、3号卡为例，展示2个示例命令)，随后再通过sh脚本进行单机单卡、单机多卡以及多机多卡训练；
 
@@ -279,11 +279,11 @@ srun --nodes=$SLURM_NNODES --ntasks=$SLURM_NNODES torchrun \
 
 
 
-##### 在超算互联网使用
+**在超算互联网使用**
 
 商品地址： https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=MODEL&id=1870277805564973058
 
-##### 许可证
+**许可证**
 
 Oceancast 项目（包括代码和模型参数）在Apache 2.0许可下提供，可免费用于学术研究和商业用途。
 
@@ -293,17 +293,17 @@ Oceancast 项目（包括代码和模型参数）在Apache 2.0许可下提供，
 
 #### FengWu
 
-##### 模型简介
+**模型简介**
 
 如何提高天气预报的时效和准确度，一直是业内的重点课题。随着近年来全球气候变化加剧，极端天气频发，各界对天气预报的时效和精度的期待更是与日俱增。2023年4月7日，上海人工智能实验室联合中国科学技术大学、上海交通大学、南京信息工程大学、中国科学院大气物理研究所及上海中心气象台发布全球中期天气预报大模型“风乌”。基于多模态和多任务深度学习方法构建，AI大模型“风乌”首次实现在高分辨率上对核心大气变量进行超过10天的有效预报，并在80%的评估指标上超越模型GraphCast[1]。此外，“风乌”仅需30秒即可生成未来10天全球高精度预报结果，在效率上大幅优于传统模型。
 
-##### 模型结构
+**模型结构**
 
 “风乌”采用多模态神经网络和多任务自动均衡权重解决多种大气变量表征和相互影响的问题。其针对的大气变量包括：位势、湿度、纬向风速、经向风速、温度以及地表等。“风乌”将这些大气变量看作多模态信息，使用多模态网络结构可以更好地处理这些信息。
 
 研究团队从多任务问题的角度出发，自动学习每个大气变量的重要性，使得多个大气变量之间能够更好地协同优化。为了优化“风乌”的多步预测结果，研究团队提出了“缓存回放”（replay buffer）策略，减少自回归预测误差，提高长期预测的性能。
 
-##### 数据集准备
+**数据集准备**
 
 conf/config.yaml默认为本地路径，注释后为曙光新一代机器平台(BW1000)数据集存放路径(真实ERA5数据)
 
@@ -317,7 +317,7 @@ python tmp_data_generation.py
 
 若使用自备数据集则将路径进行对应修改
 
-##### 训练
+**训练**
 
 训练脚本中的相关参数以曙光新一代机器平台(BW1000)为例设置，例如队列名称、DTK环境、conda环境等，若在其他平台则需按照相应平台进行修改；同时，通过注释方式在底部添加天津体验区K100AI环境脚本，可通过解除注释运行。
 
@@ -341,7 +341,7 @@ sbatch train_via_slurm.sh
 
 运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
 
-##### 推理
+**推理**
 
 单机单卡推理，推理结果将存放在通目录result/下：
 
@@ -349,7 +349,7 @@ sbatch train_via_slurm.sh
 bash infer_single_node_single_device.sh
 ```
 
-##### 误差计算
+**误差计算**
 
 计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
 
@@ -357,7 +357,7 @@ bash infer_single_node_single_device.sh
 python result.py
 ```
 
-##### 模型快速部署测试方法
+**模型快速部署测试方法**
 
 在train_fengwu.py中的第96/134行“for j, data in enumerate(train_dataloader/val_dataloader):”的下一行添加下述代码来实现快速截断，同时，将config.yaml中max_epoch设为1实现快速得到模型权重文件
 
@@ -366,7 +366,7 @@ if j == 1:
     break
 ```
 
-##### 许可证
+**许可证**
 
 FengWu项目（包括代码和模型参数）在Apache 2.0许可下提供，可免费用于学术研究和商业用途。
 
@@ -374,15 +374,15 @@ FengWu项目（包括代码和模型参数）在Apache 2.0许可下提供，可�
 
 #### FourCastNet
 
-##### 模型简介
+**模型简介**
 
 FourCastNet 是傅立叶预报神经网络的简称，它是一个全球数据驱动天气预报模型，能以 0.25∘ 的分辨率提供准确的全球中短程预报。FourCastNet 可准确预报高分辨率、快速时间尺度的变量，如地表风速、降水和大气水汽。它对规划风能资源、预测热带气旋、热带气旋和大气河流等极端天气事件具有重要意义。对于大尺度变量，FourCastNet 可在短时间内达到最先进的数值天气预报（NWP）模式 ECMWF 综合预报系统（IFS）的预报精度，而对于包括降水在内的具有复杂精细尺度结构的变量，FourCastNet 的预报精度则优于 ECMWF 综合预报系统。FourCastNet 在不到 2 秒的时间内就能生成一周的预报，比 IFS 快了几个数量级。
 
-##### 模型结构
+**模型结构**
 
 FourCastNet使用AFNO模型。该模型网络体系结构是为高分辨率输入而设计的，以ViT为骨干网，并结合了李宗义等人提出的傅里叶神经算子(FNO)。该模型学习函数空间之间的映射，从而求解一系列非线性偏微分方程。 AFNO模型的独创性在于，它将空间混合操作转换为傅里叶变换，混合不同令牌的信息，将特征从空域转换为频域，并对频域特征应用全局可学习滤波器。空间混合复杂度有效地降低到O(NlogN)，其中N是token的数量。
 
-##### 数据集准备
+**数据集准备**
 
 conf/config.yaml默认为本地路径，注释后为曙光新一代机器平台(BW1000)数据集存放路径(真实ERA5数据)
 
@@ -396,7 +396,7 @@ python tmp_data_generation.py
 
 若使用自备数据集则将路径进行对应修改
 
-##### 训练
+**训练**
 
 训练脚本中的相关参数以曙光新一代机器平台(BW1000)为例设置，例如队列名称、DTK环境、conda环境等，若在其他平台则需按照相应平台进行修改；同时，通过注释方式在底部添加天津体验区K100AI环境脚本，可通过解除注释运行。
 
@@ -420,7 +420,7 @@ sbatch train_via_slurm.sh
 
 运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
 
-##### 推理
+**推理**
 
 单机单卡推理，推理结果将存放在通目录result/下：
 
@@ -428,7 +428,7 @@ sbatch train_via_slurm.sh
 bash infer_single_node_single_device.sh
 ```
 
-##### 误差计算
+**误差计算**
 
 计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
 
@@ -436,7 +436,7 @@ bash infer_single_node_single_device.sh
 python result.py
 ```
 
-##### 模型快速部署测试方法
+**模型快速部署测试方法**
 
 在train_fourcastnet.py中的第80/108行“for j, data in enumerate(train_dataloader/val_dataloader):”的下一行添加下述代码来实现快速截断，同时，将config.yaml中max_epoch设为1实现快速得到模型权重文件
 
@@ -445,11 +445,11 @@ if j == 1:
     break
 ```
 
-##### 在超算互联网使用
+**在超算互联网使用**
 
 商品地址： https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=MODEL&id=1872488521565286401&resource=MODEL
 
-##### 许可证
+**许可证**
 
 FourCastNet项目（包括代码和模型参数）在Apache 2.0许可下提供，可免费用于学术研究和商业用途。
 
@@ -457,15 +457,15 @@ FourCastNet项目（包括代码和模型参数）在Apache 2.0许可下提供�
 
 #### Fuxi
 
-##### 模型简介
+**模型简介**
 
 Fuxi模型是由复旦大学的研究人员开发的一个基于数据驱动的全球天气预报模型，它摒弃了传统复杂的微分方程，转而通过多阶段机器学习架构，可提供15天的全球预报。时间分辨率为6小时，空间分辨率为0.25°，相当于赤道附近约25公里 x 25公里的范围，使用ECMWF39年的ERA5再分析数据集训练，在15天预报尺度上实现了效率与精度的双重突破。
 
-##### 模型结构
+**模型结构**
 
 基本的伏羲模型体系结构由三个主要组件组成，Cube Embedding、U-Transformer(Swin-Transformer)和全连接层。输入数据结合了上层空气和地表变量，并创建了一个维度为69×720×1440的数据立方体，以一个时间步作为一个step。高维输入数据通过联合时空Cube Embedding进行维度缩减，转换为C×180×360。Cube Embedding的主要目的是减少输入数据的时空维度，减少冗余信息。随后，U-Transformer处理嵌入数据，并使用简单的全连接层进行预测，输出首先被重塑为69×720×1440。
 
-##### 数据集准备
+**数据集准备**
 
 conf/config.yaml默认为本地路径，注释后为曙光新一代机器平台(BW1000)数据集存放路径(真实ERA5数据，暂时未提供fuxi所需全量数据)
 
@@ -479,7 +479,7 @@ python tmp_data_generation.py
 
 若使用自备数据集则将路径进行对应修改
 
-##### 训练
+**训练**
 
 训练脚本中的相关参数以曙光新一代机器平台(BW1000)为例设置，例如队列名称、DTK环境、conda环境等，若在其他平台则需按照相应平台进行修改；同时，通过注释方式在底部添加天津体验区K100AI环境脚本，可通过解除注释运行。
 
@@ -521,7 +521,7 @@ sbatch train_via_slurm.sh
 
 运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
 
-##### 推理
+**推理**
 
 fuxi推理需要按照一定顺序，具体参考上一节的顺序介绍，推理脚本末尾同样包含4个文件，按照先后顺序执行即可；
 
@@ -531,7 +531,7 @@ fuxi推理需要按照一定顺序，具体参考上一节的顺序介绍，推�
 bash infer_single_node_single_device.sh
 ```
 
-##### 误差计算
+**误差计算**
 
 base模型的误差可以通过下述脚本计算，方法为计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
 
@@ -545,7 +545,7 @@ short、medium、long微调模型的误差通过result_three_mode.py计算，同
 python result_three_mode.py
 ```
 
-##### 模型快速部署测试方法
+**模型快速部署测试方法**
 
 在train_fuxi_base.py中的第90/116行“for j, data in enumerate(train_dataloader/val_dataloader):”的下一行添加下述代码来实现快速截断，同时，将config.yaml中max_epoch设为1实现快速得到模型权重文件，另外3个训练文件参考修改。
 
@@ -554,7 +554,7 @@ if j == 1:
     break
 ```
 
-##### 许可证
+**许可证**
 
 Fuxi项目（包括代码和模型参数）在Apache 2.0许可下提供，可免费用于学术研究和商业用途。
 
@@ -562,15 +562,15 @@ Fuxi项目（包括代码和模型参数）在Apache 2.0许可下提供，可免
 
 #### GraphCast 
 
-##### 模型简介 
+**模型简介**
 
 Graphcast是谷歌Deepmind提出的一种用于全球中期天气预报的的方法，同时支持包括预测热带气旋路径、大气河流和极端气温在内的应用。该模型将地球天气的两个最新状态(当前时间和六个小时前)作为输入，并预测六小时后的天气状态。一个单独的天气状态由一个0.25维度/经度网格(721x1440)表示，这相当于赤道上大约28x28公里的分辨率，其中每个网格点代表一组地面和大气变量。本项目是利用torch框架对GraphCast的重构版本，主要用于模型训练。
 
-##### 模型结构 
+**模型结构** 
 
 Graphcast是一种基于机器学习的天气预报大模型，性能优于世界上最准确的机器学习天气预报系统。Deepmind以编码-处理-解码的方式使用图神经网络(Graph Neural Network，GNN)来创建一个自回归模型。 Graphcast三阶段模拟过程如下： 1）第一阶段：编码阶段基于单个GNN将输入网格上表示为节点属性的变量映射到多网格图表示上的学习节点。 2）第二阶段：处理器阶段使用16个非共享GNN层来在多网格上执行学习信息传递，使得能够以很少的消息传递步骤进行有效的本地和远程信息传递。 3）第三阶段：解码器将来自多网格表示的第二阶段最终学习到的特征映射回纬度-经度网格，与第一阶段类似使用单个GNN层，并将输出预测作为残差更新最新的输入状态。
 
-##### 数据集准备 
+**数据集准备**
 
 conf/config.yaml默认为本地路径，注释后为曙光新一代机器平台(BW1000)数据集存放路径(真实ERA5数据)
 
@@ -591,7 +591,7 @@ python compute_time_diff_std.py
 python get_data_json.py
 ```
 
-##### 训练
+**训练**
 
 训练脚本中的相关参数以曙光新一代机器平台(BW1000)为例设置，例如队列名称、DTK环境、conda环境等，若在其他平台则需按照相应平台进行修改；同时，通过注释方式在底部添加天津体验区K100AI环境脚本，可通过解除注释运行。
 
@@ -615,7 +615,7 @@ sbatch train_via_slurm.sh
 
 运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
 
-##### 微调
+**微调**
 
 Graphcast训练模式为训练+微调，微调阶段通过修改预测迭代步长实现更准确的长期预测，如需进行微调，必须通过训练得到checkpoints/graphcast.pth权重文件。
 
@@ -639,7 +639,7 @@ sbatch finetune_via_slurm.sh
 
 运行多机多卡微调前，需确保模型经过训练且保存过checkpoints/graphcast.pth，同时，使用slurm系统需确保目录内有logs文件(默认没有该文件夹)
 
-##### 推理
+**推理**
 
 单机单卡推理，推理结果将存放在目录result/下，如需进行推理，则需要进行微调得到checkpoints/graphcast_finetune.pth，若不进行微调，可通过修改推理代码中加载的权重文件名称，来获取训练阶段得到的权重进行推理：
 
@@ -653,7 +653,7 @@ bash infer_single_node_single_device.sh
 python result.py
 ```
 
-##### 模型快速部署测试方法
+**模型快速部署测试方法**
 
 在train_graphcast.py中的第165行“for j, data in enumerate(/val_dataloader):”的下一行添加下述代码来实现快速截断，同时，在223行is_save_ckp = True后追加一行exit()实现退出。
 
@@ -664,7 +664,7 @@ if j == 1:
     break
 ```
 
-##### 许可证
+**许可证**
 
 Graphcast项目（包括代码和模型参数）在Apache 2.0许可下提供，可免费用于学术研究和商业用途。
 
@@ -676,15 +676,15 @@ Graphcast项目（包括代码和模型参数）在Apache 2.0许可下提供，�
 
 #### Pangu-Weather
 
-##### 模型简介
+**模型简介**
 
 华为云盘古气象大模型是首个精度超过传统数值预报方法的AI模型，速度相比传统数值预报提速10000倍以上。目前，盘古气象大模型能够提供全球气象秒级预报，其气象预测结果包括位势、湿度、风速、温度、海平面气压等，可以直接应用于多个气象研究细分场景，欧洲中期预报中心和中央气象台等都在实测中发现盘古预测的优越性。
 
-##### 模型结构
+**模型结构**
 
 使用引入地球坐标的3D Transformer、Swin transformer以加速计算过程并且减少了网络深度和宽度以适配硬件。
 
-##### 数据集准备
+**数据集准备**
 
 onf/config.yaml默认为本地路径，注释后为曙光新一代机器平台(BW1000)数据集存放路径(真实ERA5数据)
 
@@ -698,7 +698,7 @@ python tmp_data_generation.py
 
 若使用自备数据集则将路径进行对应修改
 
-##### 训练
+**训练**
 
 训练脚本中的相关参数以曙光新一代机器平台(BW1000)为例设置，例如队列名称、DTK环境、conda环境等，若在其他平台则需按照相应平台进行修改；同时，通过注释方式在底部添加天津体验区K100AI环境脚本，可通过解除注释运行。
 
@@ -722,7 +722,7 @@ sbatch train_via_slurm.sh
 
 运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
 
-##### 推理
+**推理**
 
 单机单卡推理，推理结果将存放在通目录result/下：
 
@@ -730,7 +730,7 @@ sbatch train_via_slurm.sh
 bash infer_single_node_single_device.sh
 ```
 
-##### 误差计算
+**误差计算**
 
 计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
 
@@ -738,7 +738,7 @@ bash infer_single_node_single_device.sh
 python result.py
 ```
 
-##### 模型快速部署测试方法
+**模型快速部署测试方法**
 
 在train_pan gu.py中的第87/129行“for j, data in enumerate(train_dataloader/val_dataloader):”的下一行添加下述代码来实现快速截断，同时，将config.yaml中max_epoch设为1实现快速得到模型权重文件
 
@@ -747,7 +747,7 @@ if j == 1:
     break
 ```
 
-##### 许可证
+**许可证**
 
 Pangu_weather项目（包括代码和模型参数）在Apache 2.0许可下提供，可免费用于学术研究和商业用途。
 
@@ -757,17 +757,17 @@ Pangu_weather项目（包括代码和模型参数）在Apache 2.0许可下提供
 
 #### Protenix
 
-##### 模型简介
+**模型简介**
 
 Protenix是字节跳动AML AI4Science团队开发的一款基于PyTorch框架的生物分子结构预测模型。作为AF3的可训练复现且完全开源的项目，Protenix成功打破了AlphaFold3在实际应用领域的局限性。研究人员不仅可以使用该模型生成新的预测结果，还能针对特定应用场景对模型进行微调。Protenix在不同分子类型的结构预测中表现出色，其预测效果与AlphaFold3、AlphaFold-Multimer 2.3和RoseTTAFold2NA相比具有竞争力。
 
-##### 模型结构
+**模型结构**
 
 主要参考AlphaFold3网络结构： 
 
 ![](./image/alphafold3-architecture.png)
 
-##### 数据集准备
+**数据集准备**
 
 训练及推理数据集已存放在**`**/public/SothisAI/sharingCenter/data/easyscience/protenix**`**目录，当前环境可访问。  
 
@@ -790,7 +790,7 @@ Protenix是字节跳动AML AI4Science团队开发的一款基于PyTorch框架的
 
 推理需要输入json文件可参考文件 *./infer_datasets/example.json*。
 
-##### 训练
+**训练**
 
 **单卡训练**
 
@@ -882,8 +882,8 @@ torchrun --nnodes=1 --nproc_per_node=$nproc_per_node --master_port=25003 ./runne
 
 ```
 
-
 **单卡微调**
+
 ```shell
 sh finetune_demo.sh
 ```
@@ -980,7 +980,7 @@ sbatch  slurm脚本
 
 
 
-##### 推理
+**推理**
 
 ```shell
 sh inference_demo.sh
@@ -1026,11 +1026,11 @@ HIP_VISIBLE_DEVICES：指定在哪张显卡上运行，默认0号显卡
 - sample_diffusion.N_step: 评估过程中，扩散过程的步骤数减少到`sample_diffusion.N_step`个以提高效率，默认200
 - checkpoint_path: 设置进行微调的预训练模型路径
 
-##### 在超算互联网使用
+**在超算互联网使用**
+
 商品地址：[Protenix训练推理](https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=MODEL&shopId=1846026866430099458&id=1870497197062049794&resource=MODEL&keyword=Protenix%E8%AE%AD%E7%BB%83%E6%8E%A8%E7%90%86)
 
-
-##### 许可证
+**许可证**
 
 Protenix 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
@@ -1038,24 +1038,28 @@ Protenix 项目（包括代码和模型参数）在[Apache 2.0](https://github.c
 
 #### EVO2
 
-##### 模型简介
+**模型简介**
 
 Evo2 是一款面向基因组的基础模型，基于 **StripedHyena 2** 架构，支持**最长百万碱基上下文**，在大规模基因组数据集 **OpenGenome2** 上训练，覆盖细菌、古菌和真核等多类物种。模型提供 **7B** 和 **40B** 等版本，具备强大的长序列建模能力，可应用于变异效应预测、基因组设计和跨尺度序列分析。Evo2 已集成至本项目，支持高性能推理和微调，适合科研与实际生物学应用场景。
 
-##### 模型结构
+**模型结构**
+
 ![](./image/evo2.jpg)
 
-##### 环境安装
+**环境安装**
+
 ```shell
 conda create -n your-name python=3.11 -y
 pip install packages of constraints.txt
 pip install -c constraints.txt .[bio]
 ```
 
-##### 数据集准备
+**数据集准备**
+
 OpenGenome2 官方提供了两种格式的数据，该数据集大小约 2.5T，OpenGenome2[数据下载地址](https://modelscope.cn/datasets/arcinstitute/opengenome2)：
 
-###### 1. 原始 FASTA 文件
+1. **原始 FASTA 文件**
+
   - 包含原始基因组序列，需要用户自行进行转录、反转录、序列互补、序列反转等预处理操作。
   - 适合需要 灵活处理 DNA 序列的研究场景。
 
@@ -1073,7 +1077,8 @@ bash tools/data_process/preprocess_data_fasta.sh
 # Python 脚本
 python tools/data_process/preprocess_data_fasta.py -c <CONFIG_PATH>
 ```
-###### 2. 预处理好的 JSON 文件
+2. **预处理好的 JSON 文件**
+
   - 官方已经对原始数据做了初步处理。
   - 仅需进行轻量级处理，例如数据读取、tokenizer 转换、样本长度填充（padding）等操作。
   - 适合快速实验。
@@ -1089,7 +1094,7 @@ python preprocess_data_json.py \
     --log-interval 100
 ```
 
-##### 模型转换
+**模型转换**
 
 - 将单个 PyTorch 或 ZeRO-1 的 checkpoint（.pt 文件）转换为 NeMo2 格式
 - 模型转化的脚本位置
@@ -1097,7 +1102,8 @@ python preprocess_data_json.py \
 - 实用示例
   `python tools/checkpoint_convert/convert_to_nemo.py --model-path <CKPT_FILE> --output-dir <OUTPUT_DIR>  --model-size <MODEL_SIZE>`
 
-##### 7B 脚本示例
+7B **脚本示例**
+
 ```bash
 srun python tools/checkpoint_convert/convert_to_nemo.py \
   --model-path checkpoint/evo2_savanna_7b/savanna_evo2_7b.pt \
@@ -1105,7 +1111,7 @@ srun python tools/checkpoint_convert/convert_to_nemo.py \
   --model-size 7b_arc_longcontext 
 ```
 
-##### 注意事项
+**注意事项**
 
 1. **模型权重来源**  
    - 官网提供了两种模型权重：**训练** 和 **推理**。  
@@ -1123,8 +1129,8 @@ srun python tools/checkpoint_convert/convert_to_nemo.py \
    | `40b`                | `savanna_evo2_40b_base`|
    | `40b_arc_longcontext`| `savanna_evo2_40b`     |
 
+**训练**
 
- ##### 训练
 `onescience/examples/biosciences/evo2/checkpoint` 和 `onescience/examples/biosciences/evo2/data`分别用于存放模型与数据，可以通过软链接的方式将目标路径指向这里。
 
 **单节点多卡训练**
@@ -1309,12 +1315,14 @@ python $PROJECT_ROOT/examples/biosciences/evo2/train_slurm.py\
 
 ```
 
- ##### 推理
+**推理**
+
 在获得预训练或微调后的 **Evo2 checkpoint** 后，可以使用如下命令让模型根据提示生成 DNA 序列：
 ```bash
 python infer.py --help 
 ```
 **命令行参数说明**
+
 ```text
 usage: infer_evo2 [-h] [--prompt PROMPT] --ckpt-dir CKPT_DIR
                   [--temperature TEMPERATURE] [--top-k TOP_K] [--top-p TOP_P]
@@ -1346,9 +1354,9 @@ srun python infer.py  --ckpt-dir checkpoint/evo2_nemo_7b --prompt "ATGCGT" --out
 **注意**   
 --ckpt-dir 加载的 checkpoint 需要是 evo2 的 NeMo2 类型的checkpoint。
 
-##### 在超算互联网使用
+**在超算互联网使用**
 
-##### 许可证
+**许可证**
 
 evo2项目（包括代码和模型参数）在[Apache 2.0](https://github.com/ArcInstitute/evo2/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
@@ -1358,7 +1366,7 @@ evo2项目（包括代码和模型参数）在[Apache 2.0](https://github.com/Ar
 
 #### CFD_Benchmark 
 
-##### 模型简介 
+模型简介 ****
 
 CFD_Benchmark 是一个面向深度学习研究者的开源库，特别适用于神经偏微分方程（PDE）求解器。该库基于清华大学开源的 GitHub 项目 [Neural-Solver-Library](https://github.com/thuml/Neural-Solver-Library/) 进行了扩展，支持DDP并行，加入了新的模型和数据集。
 
@@ -1369,8 +1377,7 @@ CFD_Benchmark 是一个面向深度学习研究者的开源库，特别适用于
 - ShapeNet-Car 数据集 [[TOG 2018]](https://dl.acm.org/doi/abs/10.1145/3197517.3201325)，用于工业设计任务的基准测试
 - BubbleML 数据集[[Multiphase Multiphysics Dataset]](https://arxiv.org/abs/2307.14623),用于研究多物理相变现象
 
-
-##### 模型结构
+**模型结构**
 
 以下是支持的神经 PDE 求解器列表：
 
@@ -1405,11 +1412,11 @@ CFD_Benchmark 是一个面向深度学习研究者的开源库，特别适用于
 
 - **MeshGraphNet** LEARNING MESH-BASED SIMULATION WITH GRAPH NETWORKS[ICLR 2021](https://arxiv.org/abs/2010.03409) [[Code]](https://github.com/google-deepmind/deepmind-research/tree/master/meshgraphnets)
 
-##### 数据集准备
+**数据集准备**
 
 请参考对应基准测试下的数据集下载链接，下载所需数据集。
 
-##### 训练
+**训练**
 
 **单卡训练**
 
@@ -1447,24 +1454,23 @@ sbatch slurm.sh
 
 将脚本中的`--eval`参数设置为1即可
 
-##### 许可证 
+许可证 ****
 
 CFD_Benchmark 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/thuml/Neural-Solver-Library/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
 #### DeepCFD 
 
-##### 模型简介 
+**模型简介**
 
 通过数值求解纳维-斯托克斯方程的计算流体动力学（CFD）仿真，在工程应用领域中是一个必不可少的工具。然而，对于实际流体问题，例如在气动外形优化中，CFD程序所需的计算成本和内存需求会变得非常高。这一高昂的成本与流体流动控制方程的复杂性相关联，其中包括难以解决的非线性偏微分项，这导致了长时间的计算，限制了设计方案迭代速度。
 
 该模型参照 [DeepCFD](https://arxiv.org/abs/2004.08826) 的代码构建，基于卷积神经网络（CNN）模型，它能有效地为非均匀稳定层流的问题提供近似解。它能够直接从用最先进CFD代码生成的真实数据中学习纳维-斯托克斯方程的完整解，包括速度场和压力场。使用DeepCFD，在低误差率的情况下，相比传统CFD方法，速度提高了最多三个数量级。
 
-
-##### 模型结构
+**模型结构**
 
 该项目中包括单解码器和多解码器的 “AutoEncoder” 及 “UNet” 架构，具体细节可参考[原论文](https://arxiv.org/abs/2004.08826)。
 
-##### 数据集准备
+**数据集准备**
 
 此项目的数据集可以使用以此链接[下载](https://zenodo.org/record/3666056/files/DeepCFD.zip?download=1)。该文件夹包含文件 dataX 和 dataY，其中第一个文件提供了981个管道流样本的几何输入信息，而dataY文件则提供了这些样本的真实CFD解，包括使用simpleFOAM求解器得到的速度（Ux和Uy）场和压力（p）场。图1详细描述了每个文件的结构。
 
@@ -1479,7 +1485,7 @@ CFD_Benchmark 项目（包括代码和模型参数）在[Apache 2.0](https://git
 
 用户也可以添加自己的数据集用于训练和推理。
 
-##### 训练
+**训练**
 
 **单卡训练**
 
@@ -1526,12 +1532,11 @@ sbatch slurm.sh
 python inference.py
 ```
 
-
-##### 超算互联网使用
+**超算互联网使用**
 
 商品地址：[商品详情](https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=MODEL&id=1869646180991709186&resource=MODEL&keyword=deepcfd)
 
-##### 许可证 
+**许可证** 
 
 DeepCFD 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/mdribeiro/DeepCFD/blob/master/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
@@ -1539,13 +1544,13 @@ DeepCFD 项目（包括代码和模型参数）在[Apache 2.0](https://github.co
 
 #### Vortex_shedding_MGN
 
-##### 模型简介 
+**模型简介** 
 
 该示例是 [DeepMind](https://github.com/deepmind/deepmind-research/tree/master/meshgraphnets) 涡街示例的 PyTorch 版本重实现。演示了如何训练图神经网络（GNN）以评估参数化几何上的瞬态涡街。
 
 MeshGraphNets 是一种用于处理网格数据的图神经网络（GNN）架构，特别适用于模拟物理系统中的复杂相互作用。MeshGraphNets 结合了图神经网络的强大表示能力和物理模拟的精确性，能够高效地模拟和预测复杂的物理现象。
 
-##### 模型结构 
+**模型结构** 
 
 该模型是自回归的。首先通过图神经网络将图状态编码为潜在向量。然后，多头时序模型将初始条件的token和物理参数作为输入，在潜在空间中预测后续时间序列的解，类似语言模型的方式。
 
@@ -1566,7 +1571,7 @@ MeshGraphNets 是一种用于处理网格数据的图神经网络（GNN）架构
 
 多头注意力时间模型中，每个令牌的维度为 $3 \times 256 = 768$，时间模型的隐藏维度为 $4 \times 768 = 3072$，头数为 8。用于序列模型训练的每个 GPU 批次大小为 10。训练轮数设置为 200000。
 
-##### 数据集准备 
+**数据集准备** 
 
 本示例使用涡街数据集。数据集包含 51 个训练样本和 50 个测试样本，这些样本均使用 OpenFOAM 在不规则的二维三角网格上模拟得到，每个样本包含 401 个时间步，时间步长为 0.5 秒。样本中的雷诺数各不相同。每个样本共享相同的网格，节点数为 1699。可以通过执行以下命令从DeepMind的仓库下载数据：
 
@@ -1575,7 +1580,7 @@ cd raw_dataset
 sh download_dataset.sh cylinder_flow
 ```
 
-##### 训练 
+**训练** 
 
 需要额外安装dgl依赖包，请执行以下命令：
 
@@ -1629,19 +1634,18 @@ python inference.py
 
 这将以 `.gif` 格式保存测试数据集的预测结果，文件存放在 `animations` 目录下。
 
-
-##### 超算互联网使用
+**超算互联网使用**
 
 商品地址：[商品详情](https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=MODEL&id=1848650507239088129&resource=MODEL&keyword=meshgraphnet)
 
-##### 许可证 
+**许可证** 
 
 Vortex_shedding_MGN 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/google-deepmind/deepmind-research/blob/master/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
 
 #### Lagrangian_MGN
 
-##### 模型简介 
+**模型简介** 
 
 这是一个基于粒子模拟的MeshGraphNet示例，基于[Learning to Simulate](https://sites.google.com/view/learning-to-simulate/)工作。它演示了如何使用图神经网络（GNN）模拟拉格朗日流体、固体和可变形材料。
 
@@ -1649,8 +1653,7 @@ Vortex_shedding_MGN 项目（包括代码和模型参数）在[Apache 2.0](https
 
 因此，拉格朗日网格非常适合表示复杂的几何形状和自由边界问题，例如水花飞溅和物体碰撞。然而，拉格朗日仿真的一个缺点是通常需要设置更小的时间步长，以保持物理预测的有效性。
 
-
-##### 模型结构 
+**模型结构** 
 
 该模型使用 MeshGraphNet 来捕捉流体系统的动力学。系统被表示为一个图结构，图中的顶点对应流体粒子，边表示粒子之间的相互作用。该模型为自回归模型，利用历史数据预测未来状态。顶点的输入特征包括当前位置、速度、节点类型（如流体、沙子、边界）以及历史速度。模型的输出是加速度，即当前速度与下一速度之差。速度和加速度均由位置序列导出，并归一化为标准高斯分布以保持一致性。
 
@@ -1668,8 +1671,7 @@ Vortex_shedding_MGN 项目（包括代码和模型参数）在[Apache 2.0](https
 
 模型的编码器、处理器和解码器的隐藏维度均为128。编码器和解码器各包含两层隐藏层，处理器由十层消息传递层组成。以Water数据集为例，每个GPU使用的批量大小为20，处理器中的消息传递采用求和聚合方式。学习率设置为0.0001，并采用余弦退火调度进行衰减。这些超参数可通过命令行或配置文件进行调整。
 
-
-##### 数据集准备 
+**数据集准备** 
 
 对于这个例子，我们使用[DeepMind的粒子物理数据集](https://sites.google.com/view/learning-to-simulate).其中一些数据集包含基于粒子的流体飞溅和反弹模拟在盒子或立方体内，而其他则使用沙子或粘稠物等材料。总共有17个数据集，其中一些如下：
 
@@ -1692,7 +1694,7 @@ bash download_dataset.sh Water ./data/
 
 其中，`Water`为数据集名称，  `./data/`为数据存储的目录
 
-##### 训练 
+**训练** 
 
 需要额外安装dgl依赖包，请执行以下命令：
 
@@ -1779,13 +1781,13 @@ python inference.py +experiment=water \
 </p>
 
 
-##### 许可证 
+**许可证** 
 
 Lagrangian_MGN 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/google-deepmind/deepmind-research/blob/master/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
 #### Transolver-Car-Design
 
-##### 模型简介 
+**模型简介** 
 
 这是一个用于预测汽车设计任务的模型，它用于预测驾驶汽车周围的风速和表面压力，以此来计算风阻系数。模型参照[Transolver](https://arxiv.org/abs/2402.02366) 中的开源模型代码进行构建。
 
@@ -1796,15 +1798,15 @@ Lagrangian_MGN 项目（包括代码和模型参数）在[Apache 2.0](https://gi
 </p>
 
 
-##### 模型结构 
+**模型结构** 
 
 Transolver是一种基于物理感知令牌的Transformer PDE求解器，通过将网格点自适应划分为物理相关的切片，实现令牌级别的物理注意力计算，显著降低计算复杂度并提升几何泛化能力。其核心特点包括线性复杂度的高效注意力机制、对非结构化网格的天然适应性，以及在复杂物理场景和分布外条件下的强泛化性能。
 
-##### 数据集准备 
+**数据集准备** 
 
 原始数据可以此处[[下载]](http://www.nobuyuki-umetani.com/publication/mlcfd_data.zip)，由[Nobuyuki Umetani](https://dl.acm.org/doi/abs/10.1145/3197517.3201325)提供。
 
-##### 训练 
+**训练** 
 
 1. 需要额外安装torch_cluster依赖包，请执行以下命令：
 
@@ -1889,14 +1891,14 @@ sbatch slurm.sh
 
 -在文件夹 `./scripts/`下添加脚本文件，并更改参数--model。
 
-##### 许可证 
+**许可证** 
 
 Transolver-Car-Design 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/thuml/Transolver/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
 
 #### Transolver-Airfoil-Design
 
-##### 模型简介 
+**模型简介** 
 
 这是一个用于翼型设计的模型，它用于在不同雷诺数和攻角条件下，估计二维翼型周围及表面的物理量。模型参照[Transolver](https://arxiv.org/abs/2402.02366) 中的开源模型代码进行构建。
 
@@ -1908,15 +1910,15 @@ Transolver-Car-Design 项目（包括代码和模型参数）在[Apache 2.0](htt
 </p>
 
 
-##### 模型结构 
+**模型结构** 
 
 Transolver是一种基于物理感知令牌的Transformer PDE求解器，通过将网格点自适应划分为物理相关的切片，实现令牌级别的物理注意力计算，显著降低计算复杂度并提升几何泛化能力。其核心特点包括线性复杂度的高效注意力机制、对非结构化网格的天然适应性，以及在复杂物理场景和分布外条件下的强泛化性能。
 
-##### 数据集准备 
+**数据集准备** 
 
 实验数据由[AirfRANS](https://github.com/Extrality/AirfRANS)提供。您可以通过此[链接](https://data.isir.upmc.fr/extrality/NeurIPS_2022/Dataset.zip)直接下载（9.3GB），可以通过此通过此[链接](https://airfrans.readthedocs.io/en/latest/notes/introduction.html)查看数据集的一些描述。
 
-##### 训练 
+**训练** 
 
 1. 需要额外安装torch_cluster依赖包，请执行以下命令：
 
@@ -1992,17 +1994,17 @@ sbatch slurm.sh
 
 -在文件夹 `./scripts/`下添加脚本文件，并更改参数--model。
 
-##### 许可证 
+**许可证** 
 
 Transolver-Airfoil-Design 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/thuml/Transolver/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
 #### EagleMeshTransformer
 
-##### 模型简介 
+**模型简介** 
 
 传统上，流体动力学的估计通过解纳维-斯托克斯方程的数值模拟和积分实现，这在高端硬件上依然计算复杂且耗时极大。该问题极具挑战，近期通过机器学习，尤其是图神经网络(GNN)及其变体，在静态场景中固定几何体数据集上进行了训练和评估。我们试图突破现有方法的复杂度限制，提出了一个新的模型、方法和基准。本项目介绍了Eagle数据集，一个包含约110万个二维网格的大规模数据集，数据来源于由移动流源与非线性场景结构相互作用产生的非稳态流体动力学模拟。数据涵盖600个不同的三种类型场景。为在这个具有挑战性的数据集上预测压力和速度，我们设计了一个新的网格变换器，结合了节点聚类、图池化和全局注意力机制，以在一次迭代中学习跨空间距离较远点之间的长距离依赖，而非传统GNN需要多次迭代。实验显示该方法在合成和真实数据集及EAGLE上均优于现有最先进方法。
 
-##### 模型结构 
+**模型结构** 
 
 MeshTransformer是一种基于网格变换器的神经网络架构，专门用于复杂湍流流体动力学的预测。其核心特点在于通过节点聚类和图池化将高分辨率非均匀网格压缩为粗粒度表示，从而在降低计算复杂度的同时，保留关键空间结构信息；随后在聚类中心上应用多头自注意力机制，实现单步内全局依赖建模，有效捕捉气流中的长程相互作用。解码器通过图神经网络将粗粒度特征上采样至原始网格，实现速度和压力场的自回归预测。该模型在多个流体数据集上优于现有方法，尤其擅长处理动态、非定常湍流，且注意力机制可自适应气流结构，体现出较强的物理可解释性。
 
@@ -2013,7 +2015,7 @@ MeshTransformer是一种基于网格变换器的神经网络架构，专门用�
 </p>
 
 
-##### 数据集准备 
+**数据集准备** 
 
 Eagle数据集中模拟了一架二维无人机在具有不同地面轮廓的二维场景中飞行时产生的复杂气流。尽管场景的几何形状在变化，无人机的轨迹保持不变：无人机从场景中心起飞，并在靠近地面表面悬停。在飞行过程中，两个螺旋桨高速产生的气流相互作用，并与场景结构产生复杂的湍流。为了产生各种不同的模拟结果，我们通过对一定范围内随机采样的点进行插值，程序性地生成大量地面轮廓。插值阶数的选择会导致截然不同的地面轮廓，从而使每次模拟产生完全不同的结果。EAGLE 数据集包含三种主要的几何类型，根据插值方式不同分为：（i）阶梯型（Step）：表面点使用阶梯函数（零阶插值）连接，这会产生非常陡峭的角度，当无人机在阶梯上方悬停时，气流变化剧烈；（ii）三角型（Triangular）：表面点使用线性函数（一阶插值）连接，导致场景中不同位置出现许多小涡流；（iii）样条型（Spline）：表面点使用带平滑边界的样条函数连接，产生长且快速的气流尾迹，偶尔形成复杂的涡流结构。
 
@@ -2051,7 +2053,7 @@ EagLe_dataset/
 
 constrained_kmeans_xx.npy是使用clusterize_eagle.py生成的聚类数据，聚类数量分别为10,20,30,40。
 
-##### 训练 
+**训练** 
 
 **单卡训练：**
 
@@ -2110,13 +2112,13 @@ $$
 python eval_graphvit.py --ckpt "./trained_models/graphvit/graphvit_10.nn" --dataset-path ./Eagle_dataset --cluster-path ./Eagle_dataset --n-cluster 10
 ```
 
-##### 许可证 
+**许可证** 
 
 EagleMeshTransformer 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/eagle-dataset/EagleMeshTransformer/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
 #### CFDbench
 
-##### 模型简介 
+**模型简介** 
 
 
 CFDBench 是一个用于评估在具有各种边界条件、物理特性和域几何形状的流体动力学中机器学习方法的大规模基准。它由计算流体动力学（CFD）中的四个经典问题组成，具有许多不同的操作参数，使其非常适合测试替代模型的推理时间泛化能力。这种泛化能力对于在将替代模型应用于新问题时避免昂贵的重新训练至关重要。模型参照[CFDBench ](https://arxiv.org/abs/2310.05963) 中的开源模型代码进行构建。
@@ -2128,7 +2130,7 @@ CFDBench 是一个用于评估在具有各种边界条件、物理特性和域�
 </p>
 
 
-##### 模型结构 
+**模型结构** 
 
 
 模型的基本类型是自回归和非自回归：
@@ -2165,7 +2167,7 @@ CFDBench 是一个用于评估在具有各种边界条件、物理特性和域�
 </p>
 
 
-##### 数据集准备 
+**数据集准备** 
 
 数据集中包括的四个流动问题，
 
@@ -2204,7 +2206,7 @@ train.py
 README.md
 ```
 
-##### 训练 
+**训练** 
 
 **单卡训练**
 
@@ -2264,21 +2266,21 @@ sbatch slurm.sh
 
 运行`train.py` 或 `train_auto.py`时使用`--mode test`参数
 
-##### 超算互联网使用
+**超算互联网使用**
 
 商品地址：[商品详情](https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=MODEL&shopId=1846026866430099458&id=1879791455967301633&resource=MODEL&keyword=cfdbench)
 
-##### 许可证 
+**许可证** 
 
 CFDbench 项目（包括代码和模型参数）在[Apache 2.0]([luo-yining/CFDBench: A large-scale benchmark for machine learning methods in fluid dynamics](https://github.com/luo-yining/CFDBench))许可下提供，可免费用于学术研究和商业用途。
 
 #### BENO
 
-##### 模型简介 
+**模型简介** 
 
 边界嵌入神经算子（BENO）是一个新型的算子网络，该算子将复杂边界形状和非均匀边界值合并到椭圆偏微分方程的求解中。
 
-##### 模型结构 
+**模型结构** 
 
 BENO模型架构如下所示：
 
@@ -2289,7 +2291,7 @@ BENO模型架构如下所示：
 </p>
 
 
-##### 数据集准备 
+**数据集准备** 
 
 10 个 4-Corners 例题的样本数据集文件位于 "data/" 目录下。完整的数据集文件可以通过[此链接](https://drive.google.com/file/d/11PbUrzJ-b18VhFGY_uICSciCkeGrsaTZ/view)下载。要在特定边界类型上运行实验，请将链接中的文件下载到本地仓库的 "data/" 文件夹中。BC_Nxx_xc_all.npy，RHS_Nxx_xc_all.npy，SOL_Nxx_xc_all.npy分别代表特定分辨率和形状的边界信息，源项和解项。
 
@@ -2308,7 +2310,7 @@ run_beno.ipynb
 README.md
 ```
 
-##### 训练 
+**训练** 
 
 **单卡训练：**
 
@@ -2348,21 +2350,21 @@ sbatch slurm.sh
 python analysis.py 
 ```
 
-##### 许可证 
+**许可证** 
 
 BENO 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/AI4Science-WestlakeU/beno/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
 #### PDENNEval
 
-##### 模型简介 
+**模型简介** 
 
 这是一个求解PDE的模型集，包括8个微分方程的神经网络模型。模型参照[PDENNEval](https://www.ijcai.org/proceedings/2024/573) 中的开源模型代码进行构建。
 
-##### 模型结构 
+**模型结构** 
 
 PDENNEval 对 8 种用于偏微分方程（PDE）的神经网络（NN）方法进行了全面和系统的评估，其中包括 2 种基于函数学习的神经网络方法： [PINN](https://www.sciencedirect.com/science/article/abs/pii/S0021999118307125), [WAN](https://arxiv.org/abs/1907.08272) 以及 6 种基于算子学习的神经网络方法： [U-Net](https://arxiv.org/abs/1505.04597), [MPNN](https://arxiv.org/abs/2202.03376), [FNO](https://arxiv.org/abs/2010.08895), [DeepONet](https://arxiv.org/abs/1910.03193), [PINO](https://arxiv.org/abs/2111.03794), [U-NO](https://arxiv.org/abs/2204.11127). 在这个代码库中，我们提供了所有评估方法的代码参考。
 
-##### 数据集准备 
+**数据集准备** 
 
 我们评估中使用的数据来自两个来源： [PDEBench](https://darus.uni-stuttgart.de/dataset.xhtml?persistentId=doi:10.18419/darus-2986) 和自生成的数据。
 
@@ -2391,7 +2393,7 @@ PDEBench 提供了涵盖广泛偏微分方程（PDE）的大规模数据集。�
 | 3D Euler 方程                    | 83G      | [链接](http://aisccc.cn/database/data-details?id=54&type=resource) |
 | 3D Maxwell 方程                  | 5.9G     | [链接](http://aisccc.cn/database/data-details?id=55&type=resource) |
 
-##### 训练 
+**训练** 
 
 具体的代码保存在 `src` 目录下。各方法的相关代码文件和详细指南保存在以方法名命名的子目录中。
 
@@ -2433,21 +2435,21 @@ CUDA_VISIBLE_DEVICES=0 python train.py ./config/${config_filename}
 CUDA_VISIBLE_DEVICES=0 python train.py ./config/${config_filename}
 ```
 
-##### 超算互联网使用
+**超算互联网使用**
 
 商品地址：[商品详情](https://www.scnet.cn/ui/mall/detail/goods?type=software&shopId=1846026866430099458&common1=MODEL&id=1871162040368062465&resource=MODEL)
 
-##### 许可证 
+**许可证** 
 
 PDENNEval 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/Sysuzqs/PDENNEval/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途
 
 #### Pinnsformer
 
-##### 模型简介 
+**模型简介** 
 
 物理信息神经网络（PINNs）作为一种有潜力的深度学习框架，已崭露头角，用于近似求解偏微分方程（PDEs）的数值解。然而，传统的基于多层感知（MLP）的PINNs忽视了实际物理系统中固有的重要时间依赖性，因此无法全局传播初始条件约束，并在不同场景下准确捕捉真实解。PINNsFormer通过利用多头注意力机制来捕捉时间依赖性，从而能够更准确地近似PDE解。PINNsFormer将点式输入转换为伪序列，并用序列损失取代点式PINNs损失。模型参照[PDENNEval](https://arxiv.org/abs/2307.11833) 中的开源模型代码进行构建。
 
-##### 模型结构 
+**模型结构** 
 
 项目中涉及到了多个模型的对比，下面是代码中提到的各个关键词的具体描述和参考文献：
 
@@ -2461,7 +2463,7 @@ FLS：[FLS（First-Layer Sine）](https://doi.org/10.1109/TAI.2022.3192362)通�
 
 NTK：[NTK（Neural Tangent Kernel）](https://doi.org/10.1016/j.jcp.2021.110768)方法通过分析PINNs在无限宽度极限下的训练动力学，揭示了不同损失项收敛速度差异，并提出基于NTK特征值的自适应梯度下降算法，有效提升了训练收敛的稳定性和效率。
 
-##### 数据集准备 
+**数据集准备** 
 
 我们有四种场景用于求解偏微分方程（PDEs），每个场景都包括四种不同的模型构建方法的比较。
 
@@ -2481,7 +2483,7 @@ NTK：[NTK（Neural Tangent Kernel）](https://doi.org/10.1016/j.jcp.2021.110768
 
 下载完数据放入对应的文件夹即可。
 
-##### 训练 
+**训练** 
 
 以一维反应方程为例，其目录结构如下：
 
@@ -2529,11 +2531,11 @@ python 1d_reaction_qres.py
 
 训练完成后会在当前目录下生成`model`文件夹和`result`文件夹，分别用于存储训练好的模型和可视化的预测结果。
 
-##### 超算互联网使用
+**超算互联网使用**
 
 商品地址：[商品详情]([商品详情](https://www.scnet.cn/ui/mall/detail/goods?type=software&shopId=1846026866430099458&common1=MODEL&id=1870355331497668610&resource=MODEL))
 
-##### 许可证 
+**许可证** 
 
 PDENNEval 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/AdityaLab/pinnsformer)许可下提供，可免费用于学术研究和商业用途
 
@@ -2541,7 +2543,7 @@ PDENNEval 项目（包括代码和模型参数）在[Apache 2.0](https://github.
 
 #### Plane_stress 
 
-##### 模型简介 
+**模型简介** 
 
 该项目是一个基于物理信息神经网络（PINN）的平面应力问题求解器。
 
@@ -2589,17 +2591,15 @@ $$
 q = \sin\left(\frac{\pi}{2} \times y \right)
 $$
 
-
-##### 模型结构
+**模型结构**
 
 本项目中的物理信息神经网络（PINN）采用多层全连接神经网络（Fully Connected Neural Network, FCNN）作为基础结构。网络输入为空间坐标，输出为目标物理场变量（如应力和位移）。网络通过自动微分技术嵌入物理方程约束，使得模型在满足数据拟合的同时严格遵守对应的偏微分方程（PDE）。
 
-
-##### 数据集准备
+**数据集准备**
 
 物理驱动的 PINN（Physics-Informed Neural Network）无需传统的训练数据，仅依赖于空间域中的采样点。在本项目中，采样点通过在空间域内随机生成的方式构建，为模型提供计算与约束所需的网格节点。
 
-##### 训练
+**训练**
 
 **单卡训练**
 
@@ -2619,11 +2619,11 @@ python Inference.py
 
 #### MACE
 
-##### 模型简介
+**模型简介**
 
 MACE是一种基于图神经网络（GNN）技术的深度学习模型，主要用于材料科学和化学领域的原子级性质预测。该模型通过图卷积网络（GNN）来建模分子和晶体中的原子之间的相互作用，利用原子级别的信息进行训练，能够精准预测材料的能量、力、应力等物理量。MACE模型通过处理原子间的局部和全局特征，提供了强大的表达能力，适应性强，广泛应用于分子动力学模拟和材料设计等任务。
 
-##### 模型结构 
+**模型结构** 
 
 MACE采用图神经网络（GNN）作为基础架构，通过以下几个关键步骤进行建模：
 
@@ -2634,7 +2634,7 @@ MACE采用图神经网络（GNN）作为基础架构，通过以下几个关键�
 
 这一结构使得MACE能够在分子和材料科学领域有效应用，帮助实现更精确的预测和模拟
 
-##### 数据集准备
+**数据集准备**
 
 测试训练数据集可以从/work/share/ac8hkycjba/osdatasets/MACE下载。
 
@@ -2654,8 +2654,7 @@ MACE模型相关文件夹解释（若没有相关文件夹需要自行建立)
 
 - scripts： 存放脚本：转换为支持lammps的模型
 
-
-#####   训练
+**训练**
 
    将下载的训练数据与验证数据放到合适路径即data里面。
 
@@ -2785,7 +2784,7 @@ sbatch train_one_node_multi_device.sh
 sbatch train_multi_node_multi_device.sh
 ```
 
-##### 评估和推理
+**评估和推理**
 
 ​     **运行脚本**
 
@@ -2811,21 +2810,21 @@ python eval_configs.py \
 -  总前向时间（纯推理）
 -  整体墙钟时间（数据加载 + 推理）。
 
-##### 许可证
+**许可证**
 
 MACE项目包括（代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
 #### UMA
 
-##### 模型简介
+**模型简介**
 
 UMA 模型是 Meta FAIR 团队提出的一类原子级通用基础模型，旨在提升化学与材料科学（如药物发现、储能与半导体制造）的计算效率和预测精度。该模型在超过 50 亿个独特的 3D 原子结构数据上进行训练，是迄今为止规模最大的原子级建模工作。研究表明，即便在无需微调的情况下，UMA 也能够在分子、材料和催化剂等多种任务中达到甚至超越专用模型的精度。UMA 结合了高效推理与大规模模型容量，为构建跨任务、跨领域的通用 AI 科学模型奠定了基础。
 
-##### 模型架构
+**模型架构**
 
 UMA 的核心创新在于引入了 **线性专家混合（MoLE）架构**。在推理过程中，路由器会根据任务类型和输入结构，仅激活少量专家网络（约 5000 万参数），从而在保持高速推理的同时支持总规模超过十亿参数的模型。模型输入包括任务类别（如 OMol、OC20、OMat、ODAC 等）、原子三维结构、系统电荷和自旋多重度等，经过任务嵌入与结构嵌入后，信息被送入 MoLE 专家网络进行学习与预测，最终输出能量（Energy）、力（Forces）和应力（Stress）等物理量。通过多任务学习与专家路由机制，UMA 实现了高效、灵活且具备强泛化能力的跨任务建模。
 
-##### 模型训练的数据集
+**模型训练的数据集**
 
 UMA 模型在 5 个具有不同理论水平的不同 DFT 数据集（omol,oc20.omat24.omc25,odac）上进行训练。UMA 任务是指与该 DFT 数据集关联的特定理论级别。UMA 学习给定任务的嵌入。因此，在推理时，用户必须指定他们想要使用 5 个嵌入中的哪一个来生成具有他们想要的 DFT 理论级别的输出。
 
@@ -2853,8 +2852,7 @@ UMA模型相关文件夹解释（若没有相关文件夹需自行建立）
 
 - uma_fineune_runs：存放微调的产生的输出结果比如权重文件等。
 
-
-#####   微调数据集准备:
+**微调数据集准备**:
 
 > [!NOTE]
 >
@@ -2907,7 +2905,7 @@ python ./scripts/convert model.py ./checkpoint/uma-s-1p1.pt --out ./checkpoint/u
 
 然后修改用于微调的微调 yaml 配置中的checkpoint_location: ./checkpoint/uma-s-1p1_converted.pt（你也可以在configs文件夹下修改用于填充的基础yaml模板中的checkpoint_location:，将这里设置为你需要微调的模型路径，以后生成的配置文件都将以此进行微调）
 
-##### 微调
+**微调**
 
 **直接在计算节点：**
 
@@ -2930,7 +2928,7 @@ python ./scripts/convert model.py ./checkpoint/uma-s-1p1.pt --out ./checkpoint/u
    sbatch finetune_multi_node_multi_device.sh
 ```
 
-##### 推理
+**推理**
 
    1.单个分子或晶体等推理
 
@@ -2957,7 +2955,7 @@ python ./scripts/convert model.py ./checkpoint/uma-s-1p1.pt --out ./checkpoint/u
 ​            总推理时间：[Inference] total predict() time（把所有 batch 的 predict() 时间相加）。
 ​            总时间：[Total wall] end-to-end time（整段循环的壁钟时间，含数据装载/组批/打印等）
 
-##### 许可证
+**许可证**
 
 UMA项目包括（代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
 
