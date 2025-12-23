@@ -307,64 +307,39 @@ Oceancast 项目（包括代码和模型参数）在Apache 2.0许可下提供，
 
 conf/config.yaml默认为本地路径，注释后为曙光新一代机器平台(BW1000)数据集存放路径(真实ERA5数据)
 
-若使用真实数据可将对应路径替换为config中 #后的路径
-
-临时数据生成可通过下述python文件得到，需确认config中为本地路径、加载DTK环境以及conda环境，DTK及conda环境加载方法可参考“训练”章节内shell脚本内容。
+若使用真实数据可保持config中datapip/dataset/stats_dir、static_dir、data_dir，若使用临时虚拟数据测试模型运行情况，可通过下述python文件得到，需确认config中上述3个路径为本地路径，例如设置为'./data/stats'、'./data/static'、'./data/'，程序会自动创建相应文件夹，同时，需要根据work_dcu.sh内容激活conda环境以及加载DTK环境。
 
 ```
 python tmp_data_generation.py
 ```
 
-若使用自备数据集则将路径进行对应修改
+**运行**
 
-**训练**
+work_dcu.sh脚本中，包含训练(单机单卡、单机多卡)、推理以及结果验证(包含误差计算及案例可视化)过程，相关参数以曙光新一代机器平台(BW1000)为例设置，例如**DTK环境、conda环境等**，若在其他平台运行请注意**按照相应平台进行修改**；
 
-训练脚本中的相关参数以曙光新一代机器平台(BW1000)为例设置，例如队列名称、DTK环境、conda环境等，若在其他平台则需按照相应平台进行修改；同时，通过注释方式在底部添加天津体验区K100AI环境脚本，可通过解除注释运行。
+单机单卡训练时，激活python train.py；
 
-单机单卡训练脚本运行方式如下：
+单机多卡训练时，激活torchrun --nproc_per_node=8 --nnodes=1 --rdzv_id=1000 --rdzv_backend=c10d --max_restarts=0 --master_addr="localhost" --master_port=29500 train.py
 
-```
-bash train_single_node_single_device.sh
-```
+推理时(单机单卡)，激活python inference.py (结果存放在./result/文件夹下)
 
-单机多卡训练(默认8卡)：
+结果验证时，激活python result.py
 
-```
-bash train_single_node_multi_device.sh
-```
-
-多机多卡训练：
+激活(取消注释)相应模块后，通过下述命令运行
 
 ```
-sbatch train_via_slurm.sh
+bash work_dcu.sh
 ```
 
-运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
-
-**推理**
-
-单机单卡推理，推理结果将存放在通目录result/下：
+work_slurm.sh脚本负责集群训练，DTK环境、conda环境同单机运行，队列名以新一代集群为例设置，请注意，在使用集群训练时，请确保#SBATCH -o 后的路径存在，默认为logs，需手动创建文件夹，提交作业方式如下：
 
 ```
-bash infer_single_node_single_device.sh
-```
-
-**误差计算**
-
-计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
-
-```
-python result.py
+sbatch work_slurm.sh
 ```
 
 **模型快速部署测试方法**
 
-在train_fengwu.py中的第96/134行“for j, data in enumerate(train_dataloader/val_dataloader):”的下一行添加下述代码来实现快速截断，同时，将config.yaml中max_epoch设为1实现快速得到模型权重文件
-
-```
-if j == 1:
-    break
-```
+在train.py中的第136、173行附近(即训练、验证循环的最后一行)添加break快速跳过一轮训练，下述代码来实现快速截断，同时，将config中model/max_epoch设为1实现快速得到模型权重文件。
 
 **许可证**
 
@@ -386,64 +361,39 @@ FourCastNet使用AFNO模型。该模型网络体系结构是为高分辨率输�
 
 conf/config.yaml默认为本地路径，注释后为曙光新一代机器平台(BW1000)数据集存放路径(真实ERA5数据)
 
-若使用真实数据可将对应路径替换为config中 #后的路径
-
-临时数据生成可通过下述python文件得到，需确认config中为本地路径、加载DTK环境以及conda环境，DTK及conda环境加载方法可参考“训练”章节内shell脚本内容。
+若使用真实数据可保持config中datapip/dataset/stats_dir、static_dir、data_dir，若使用临时虚拟数据测试模型运行情况，可通过下述python文件得到，需确认config中上述3个路径为本地路径，例如设置为'./data/stats'、'./data/static'、'./data/'，程序会自动创建相应文件夹，同时，需要根据work_dcu.sh内容激活conda环境以及加载DTK环境。
 
 ```
 python tmp_data_generation.py
 ```
 
-若使用自备数据集则将路径进行对应修改
+**运行**
 
-**训练**
+work_dcu.sh脚本中，包含训练(单机单卡、单机多卡)、推理以及结果验证(包含误差计算及案例可视化)过程，相关参数以曙光新一代机器平台(BW1000)为例设置，例如**DTK环境、conda环境等**，若在其他平台运行请注意**按照相应平台进行修改**；
 
-训练脚本中的相关参数以曙光新一代机器平台(BW1000)为例设置，例如队列名称、DTK环境、conda环境等，若在其他平台则需按照相应平台进行修改；同时，通过注释方式在底部添加天津体验区K100AI环境脚本，可通过解除注释运行。
+单机单卡训练时，激活python train.py；
 
-单机单卡训练脚本运行方式如下：
+单机多卡训练时，激活torchrun --nproc_per_node=8 --nnodes=1 --rdzv_id=1000 --rdzv_backend=c10d --max_restarts=0 --master_addr="localhost" --master_port=29500 train.py；
 
-```
-bash train_single_node_single_device.sh
-```
+推理时(单机单卡)，激活python inference.py (结果存放在./result/文件夹下)；
 
-单机多卡训练(默认8卡)：
+结果验证时，激活python result.py；
 
-```
-bash train_single_node_multi_device.sh
-```
-
-多机多卡训练：
+激活(取消注释)相应模块后，通过下述命令运行
 
 ```
-sbatch train_via_slurm.sh
+bash work_dcu.sh
 ```
 
-运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
-
-**推理**
-
-单机单卡推理，推理结果将存放在通目录result/下：
+work_slurm.sh脚本负责集群训练，DTK环境、conda环境同单机运行，队列名以新一代集群为例设置，请注意，在使用集群训练时，请确保#SBATCH -o 后的路径存在，默认为logs，需手动创建文件夹，提交作业方式如下：
 
 ```
-bash infer_single_node_single_device.sh
-```
-
-**误差计算**
-
-计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
-
-```
-python result.py
+sbatch work_slurm.sh
 ```
 
 **模型快速部署测试方法**
 
-在train_fourcastnet.py中的第80/108行“for j, data in enumerate(train_dataloader/val_dataloader):”的下一行添加下述代码来实现快速截断，同时，将config.yaml中max_epoch设为1实现快速得到模型权重文件
-
-```
-if j == 1:
-    break
-```
+在train.py中的第113、140行附近(即训练、验证循环的最后一行)添加break快速跳过一轮训练，下述代码来实现快速截断，同时，将config中model/max_epoch设为1实现快速得到模型权重文件。
 
 **在超算互联网使用**
 
@@ -467,92 +417,51 @@ Fuxi模型是由复旦大学的研究人员开发的一个基于数据驱动的�
 
 **数据集准备**
 
-conf/config.yaml默认为本地路径，注释后为曙光新一代机器平台(BW1000)数据集存放路径(真实ERA5数据，暂时未提供fuxi所需全量数据)
+conf/config.yaml默认为本地路径，注释后为曙光新一代机器平台(BW1000)数据集存放路径(真实ERA5数据)
 
-若使用真实数据可将对应路径替换为config中 #后的路径
-
-临时数据生成可通过下述python文件得到，需确认config中为本地路径、加载DTK环境以及conda环境，DTK及conda环境加载方法可参考“训练”章节内shell脚本内容。
+若使用真实数据可保持config中datapip/dataset/stats_dir、static_dir、data_dir，若使用临时虚拟数据测试模型运行情况，可通过下述python文件得到，需确认config中上述3个路径为本地路径，例如设置为'./data/stats'、'./data/static'、'./data/'，程序会自动创建相应文件夹，同时，需要根据work_dcu.sh内容激活conda环境以及加载DTK环境。
 
 ```
 python tmp_data_generation.py
 ```
 
-若使用自备数据集则将路径进行对应修改
+**运行**
 
-**训练**
-
-训练脚本中的相关参数以曙光新一代机器平台(BW1000)为例设置，例如队列名称、DTK环境、conda环境等，若在其他平台则需按照相应平台进行修改；同时，通过注释方式在底部添加天津体验区K100AI环境脚本，可通过解除注释运行。
+work_dcu.sh脚本中，包含训练(单机单卡、单机多卡)、推理以及结果验证(包含误差计算及案例可视化)过程，相关参数以曙光新一代机器平台(BW1000)为例设置，例如**DTK环境、conda环境等**，若在其他平台运行请注意**按照相应平台进行修改**；
 
 fuxi分为4个版本，**base、short、medium、以及long**，分别对应单步预测、短期(5天)预测、中期(10天)预测、长期(15天)预测。
 
-其中，base版本使用t和t+1时刻预测t+2时刻，short版本则是通过t和t+1预测t+2后，通过t+1和t+2预测值迭代预测t+3，以此迭代到t+23时刻(默认时间分辨率为6小时，20时刻共5天)；
-
-medium版本使用的输入数据通过short预测得到，即通过short预测到t+23、t+24作为输入，预测t+25，以此迭代到t+46(共5天)；
-
-long版本使用的输入数据通过medium得到，随后进行迭代预测。
-
-short、medium、long微调时与graphcast同样，不断改变输入步长进行微调，以short为例，通过将迭代预测步长从2缓慢增长到12(即每次以第几步为最终目标)，再跳跃至20，实现微调，medium和long同理。
-
 因此fuxi的整个训练流程与其他模型有所差异，具体顺序如下：
 
-**训练base模型--->微调short模型--->推理short模型--->微调medium模型--->推理medium模型--->微调long模型--->推理long模型**；
+**训练base模型--->训练short模型--->推理short模型--->训练medium模型--->推理medium模型--->训练long模型--->推理long模型**；
 
 **base模型推理**只需安排在训练base模型之后即可，与其他微调模型无必要先后顺序；
 
-所有训练(微调)脚本被整合在同一个脚本中，根据单机单卡(train_single_node_single_device.sh)、单机多卡(train_single_node_multi_device.sh)以及集群训练(train_via_slurm.sh)分为3个文件，每个文件末尾为4个训练文件，执行方式如下：
+在work_dcu.sh脚本中，标明了相应顺序及执行命令，包括4个训练(单机单卡、单机多卡)、4个推理以及4个结果验证，下面以base模型为例
 
-单机单卡训练脚本运行方式如下：
+单机单卡训练时，激活python train_base.py；
 
-```
-bash train_single_node_single_device.sh
-```
+单机多卡训练时，激活torchrun --nproc_per_node=8 --nnodes=1 --rdzv_id=1000 --rdzv_backend=c10d --max_restarts=0 --master_addr="localhost" --master_port=29500 train_base.py；
 
-单机多卡训练(默认8卡)：
+推理时(单机单卡)，激活python inference.py base (结果存放在./result/base/data/文件夹下)；
 
-```
-bash train_single_node_multi_device.sh
-```
+结果验证时，激活python result.py base；
 
-多机多卡训练：
+激活(取消注释)相应模块后，通过下述命令运行
 
 ```
-sbatch train_via_slurm.sh
+bash work_dcu.sh
 ```
 
-运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
-
-**推理**
-
-fuxi推理需要按照一定顺序，具体参考上一节的顺序介绍，推理脚本末尾同样包含4个文件，按照先后顺序执行即可；
-
-单机单卡推理，推理结果将存放在通目录result/下：
+work_slurm.sh脚本负责集群训练，DTK环境、conda环境同单机运行，队列名以新一代集群为例设置，请注意，在使用集群训练时，请确保#SBATCH -o 后的路径存在，默认为logs，需手动创建文件夹，提交作业方式如下，修改最后的python train_base.py命令可训练不同模型：
 
 ```
-bash infer_single_node_single_device.sh
-```
-
-**误差计算**
-
-base模型的误差可以通过下述脚本计算，方法为计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
-
-```
-python result.py
-```
-
-short、medium、long微调模型的误差通过result_three_mode.py计算，同样给出所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
-
-```
-python result_three_mode.py
+sbatch work_slurm.sh
 ```
 
 **模型快速部署测试方法**
 
-在train_fuxi_base.py中的第90/116行“for j, data in enumerate(train_dataloader/val_dataloader):”的下一行添加下述代码来实现快速截断，同时，将config.yaml中max_epoch设为1实现快速得到模型权重文件，另外3个训练文件参考修改。
-
-```
-if j == 1:
-    break
-```
+以train_base.py为例，修改第125、150行附近(即训练、验证循环的最后一行)添加break快速跳过一轮训练，下述代码来实现快速截断，同时，将config中model/max_epoch设为1实现快速得到模型权重文件。
 
 **许可证**
 
@@ -570,99 +479,54 @@ Graphcast是谷歌Deepmind提出的一种用于全球中期天气预报的的方
 
 Graphcast是一种基于机器学习的天气预报大模型，性能优于世界上最准确的机器学习天气预报系统。Deepmind以编码-处理-解码的方式使用图神经网络(Graph Neural Network，GNN)来创建一个自回归模型。 Graphcast三阶段模拟过程如下： 1）第一阶段：编码阶段基于单个GNN将输入网格上表示为节点属性的变量映射到多网格图表示上的学习节点。 2）第二阶段：处理器阶段使用16个非共享GNN层来在多网格上执行学习信息传递，使得能够以很少的消息传递步骤进行有效的本地和远程信息传递。 3）第三阶段：解码器将来自多网格表示的第二阶段最终学习到的特征映射回纬度-经度网格，与第一阶段类似使用单个GNN层，并将输出预测作为残差更新最新的输入状态。
 
-**数据集准备**
+数据集准备**
 
 conf/config.yaml默认为本地路径，注释后为曙光新一代机器平台(BW1000)数据集存放路径(真实ERA5数据)
 
-若使用真实数据可将对应路径替换为config中 #后的路径
-
-临时数据生成可通过下述python文件得到，需确认config中为本地路径、加载DTK环境以及conda环境，DTK及conda环境加载方法可参考“训练”章节内shell脚本内容。
+若使用真实数据可保持config中datapip/dataset/stats_dir、static_dir、data_dir，若使用临时虚拟数据测试模型运行情况，可通过下述python文件得到，需确认config中上述3个路径为本地路径，例如设置为'./data/stats'、'./data/static'、'./data/'，程序会自动创建相应文件夹，同时，需要根据work_dcu.sh内容激活conda环境以及加载DTK环境。
 
 ```
 python tmp_data_generation.py
 ```
 
-若使用自备数据集则将路径进行对应修改
-
-首先需要运行compute_time_diff_std.py以及get_data_json.py在目录下得到time_diff_mean.npy、time_diff_std.npy以及data.json，命令参考如下：
+首先需要运行compute_time_diff_std.py以及get_data_json.py在目录下得到time_diff_std.npy以及data.json
 
 ```
 python compute_time_diff_std.py
 python get_data_json.py
 ```
 
-**训练**
+**运行**
 
-训练脚本中的相关参数以曙光新一代机器平台(BW1000)为例设置，例如队列名称、DTK环境、conda环境等，若在其他平台则需按照相应平台进行修改；同时，通过注释方式在底部添加天津体验区K100AI环境脚本，可通过解除注释运行。
+work_dcu.sh脚本中，包含训练(单机单卡、单机多卡)、微调、推理以及结果验证(包含误差计算及案例可视化)过程，相关参数以曙光新一代机器平台(BW1000)为例设置，例如**DTK环境、conda环境等**，若在其他平台运行请注意**按照相应平台进行修改**；
 
-单机单卡训练脚本运行方式如下：
+单机单卡训练时，激活python train.py；
 
-```
-bash train_single_node_single_device.sh
-```
+单机多卡训练时，激活torchrun --nproc_per_node=8 --nnodes=1 --rdzv_id=1000 --rdzv_backend=c10d --max_restarts=0 --master_addr="localhost" --master_port=29500 train.py；
 
-单机多卡训练(默认8卡)：
+单机单卡微调时，激活\# python finetune.py；
 
-```
-bash train_single_node_multi_device.sh
-```
+单机多卡微调时，激活torchrun --nproc_per_node=8 --nnodes=1 --rdzv_id=1000 --rdzv_backend=c10d --max_restarts=0 --master_addr="localhost" --master_port=29500 finetune.py；
 
-多机多卡训练：
+推理时(单机单卡)，激活python inference.py (结果存放在./result/文件夹下)；
 
-```
-sbatch train_via_slurm.sh
-```
+结果验证时，激活python result.py；
 
-运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
-
-**微调**
-
-Graphcast训练模式为训练+微调，微调阶段通过修改预测迭代步长实现更准确的长期预测，如需进行微调，必须通过训练得到checkpoints/graphcast.pth权重文件。
-
-单机单卡微调：
+激活(取消注释)相应模块后，通过下述命令运行
 
 ```
-bash finetune_single_node_single_device.sh
+bash work_dcu.sh
 ```
 
-单机多卡微调(默认4卡)：
+work_slurm.sh脚本负责集群训练，DTK环境、conda环境同单机运行，队列名以新一代集群为例设置，请注意，在使用集群训练时，请确保#SBATCH -o 后的路径存在，默认为logs，需手动创建文件夹，提交作业方式如下：
 
 ```
-bash finetune_single_node_multi_device.sh
-```
-
-多机多卡微调：
-
-```
-sbatch finetune_via_slurm.sh
-```
-
-运行多机多卡微调前，需确保模型经过训练且保存过checkpoints/graphcast.pth，同时，使用slurm系统需确保目录内有logs文件(默认没有该文件夹)
-
-**推理**
-
-单机单卡推理，推理结果将存放在目录result/下，如需进行推理，则需要进行微调得到checkpoints/graphcast_finetune.pth，若不进行微调，可通过修改推理代码中加载的权重文件名称，来获取训练阶段得到的权重进行推理：
-
-```
-bash infer_single_node_single_device.sh
-```
-
-误差计算，计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化，可视化结果在result/*.png：
-
-```
-python result.py
+sbatch work_slurm.sh
 ```
 
 **模型快速部署测试方法**
 
-在train_graphcast.py中的第165行“for j, data in enumerate(/val_dataloader):”的下一行添加下述代码来实现快速截断，同时，在223行is_save_ckp = True后追加一行exit()实现退出。
-
-finetune_graphcast.py同理进行截断。
-
-```
-if j == 1:
-    break
-```
+在train.py中的第213行附近(即训练、验证循环的最后一行)添加break快速跳过一轮训练，在231行添加exit()快速推出来实现快速截断。
 
 **许可证**
 
@@ -686,66 +550,41 @@ Graphcast项目（包括代码和模型参数）在Apache 2.0许可下提供，�
 
 **数据集准备**
 
-onf/config.yaml默认为本地路径，注释后为曙光新一代机器平台(BW1000)数据集存放路径(真实ERA5数据)
+conf/config.yaml默认为本地路径，注释后为曙光新一代机器平台(BW1000)数据集存放路径(真实ERA5数据)
 
-若使用真实数据可将对应路径替换为config中 #后的路径
-
-临时数据生成可通过下述python文件得到，需确认config中为本地路径、加载DTK环境以及conda环境，DTK及conda环境加载方法可参考“训练”章节内shell脚本内容。
+若使用真实数据可保持config中datapip/dataset/stats_dir、static_dir、data_dir，若使用临时虚拟数据测试模型运行情况，可通过下述python文件得到，需确认config中上述3个路径为本地路径，例如设置为'./data/stats'、'./data/static'、'./data/'，程序会自动创建相应文件夹，同时，需要根据work_dcu.sh内容激活conda环境以及加载DTK环境。
 
 ```
 python tmp_data_generation.py
 ```
 
-若使用自备数据集则将路径进行对应修改
+**运行**
 
-**训练**
+work_dcu.sh脚本中，包含训练(单机单卡、单机多卡)、推理以及结果验证(包含误差计算及案例可视化)过程，相关参数以曙光新一代机器平台(BW1000)为例设置，例如**DTK环境、conda环境等**，若在其他平台运行请注意**按照相应平台进行修改**；
 
-训练脚本中的相关参数以曙光新一代机器平台(BW1000)为例设置，例如队列名称、DTK环境、conda环境等，若在其他平台则需按照相应平台进行修改；同时，通过注释方式在底部添加天津体验区K100AI环境脚本，可通过解除注释运行。
+单机单卡训练时，激活python train.py；
 
-单机单卡训练脚本运行方式如下：
+单机多卡训练时，激活torchrun --nproc_per_node=8 --nnodes=1 --rdzv_id=1000 --rdzv_backend=c10d --max_restarts=0 --master_addr="localhost" --master_port=29500 train.py；
 
-```
-bash train_single_node_single_device.sh
-```
+推理时(单机单卡)，激活python inference.py (结果存放在./result/文件夹下)；
 
-单机多卡训练(默认8卡)：
+结果验证时，激活python result.py；
 
-```
-bash train_single_node_multi_device.sh
-```
-
-多机多卡训练：
+激活(取消注释)相应模块后，通过下述命令运行
 
 ```
-sbatch train_via_slurm.sh
+bash work_dcu.sh
 ```
 
-运行多机多卡训练前，需确保目录内有logs文件(默认没有该文件夹)
-
-**推理**
-
-单机单卡推理，推理结果将存放在通目录result/下：
+work_slurm.sh脚本负责集群训练，DTK环境、conda环境同单机运行，队列名以新一代集群为例设置，请注意，在使用集群训练时，请确保#SBATCH -o 后的路径存在，默认为logs，需手动创建文件夹，提交作业方式如下：
 
 ```
-bash infer_single_node_single_device.sh
-```
-
-**误差计算**
-
-计算所有通道的RMSE及平均RMSE，并给出3个样本3个通道的结果图可视化：
-
-```
-python result.py
+sbatch work_slurm.sh
 ```
 
 **模型快速部署测试方法**
 
-在train_pan gu.py中的第87/129行“for j, data in enumerate(train_dataloader/val_dataloader):”的下一行添加下述代码来实现快速截断，同时，将config.yaml中max_epoch设为1实现快速得到模型权重文件
-
-```
-if j == 1:
-    break
-```
+在train.py中的第136、170行附近(即训练、验证循环的最后一行)添加break快速跳过一轮训练，下述代码来实现快速截断，同时，将config中model/max_epoch设为1实现快速得到模型权重文件。
 
 **许可证**
 
