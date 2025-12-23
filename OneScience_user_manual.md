@@ -1,12 +1,12 @@
-![logo](./image/logo1-256x256.png)
+<div align="center">
+  <img src="./image/logo1-256x256.png" width="300"/>
+</div>
 
 <div style="text-align: center;">
    <h1><p>OneScience用户手册</p>
    </h1>
        <b>v0.2.0</b>
 </div>
-
-
 
 
 [TOC]
@@ -39,7 +39,7 @@ OneScience应用官方发布店铺：[OneScience科学智能服务](https://www.
 
 进入店铺主页，可以在全部商品中查找相关模型，并免费购买使用
 
-![image-20251022183831656](C:\Users\liu02\AppData\Roaming\Typora\typora-user-images\image-20251022183831656.png)
+![image-20251022183831656](./image/image-20251022183831656.png)
 
 ![image-20250603191142046](./image/image-20250603191142046.png)
 
@@ -47,10 +47,7 @@ OneScience应用官方发布店铺：[OneScience科学智能服务](https://www.
 
 商品中提供了完整的示例notebook
 
-
-
 超算互联网AI4S介绍页面：https://www.scnet.cn/home/subject/modular/index284.html
-
 
 
 # 自定义安装与配置
@@ -63,24 +60,34 @@ DCU平台：
 
 1. 配置DTK环境：
 
-   方案一：使用`module load` 直接加载DTK环境
-
-   方案二： 在光合社区下载，下载地址： https://cancon.hpccube.com:65024/1/main/DTK-25.04 （需要在运行代码前手动加载DTK环境: `soruce {dtk目录}/env.sh`）
+   方案一：
+    * 612集群：使用`module load` 直接加载DTK环境
+    * 508集群：使用`module load sghpc-mpi-gcc`直接加载DTK环境
+  
+   方案二： 在光合社区下载，下载地址： https://download.sourcefind.cn:65024/1/main/DTK-25.04.3 （需要在运行代码前手动加载DTK环境: `soruce {dtk目录}/env.sh`）
 
 2. DAS软件包安装：使用pip从光合社区下载安装相关包
 
    ```shell
-   pip install https://download.sourcefind.cn:65024/directlink/4/pytorch/DAS1.5/torch-2.4.1+das.opt2.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl
-   pip install https://download.sourcefind.cn:65024/directlink/4/vision/DAS1.5/torchvision-0.19.1+das.opt2.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl
-   pip install  https://download.sourcefind.cn:65024/directlink/4/apex/DAS1.5/apex-1.4.0+das.opt2.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl
-   pip install https://download.sourcefind.cn:65024/directlink/4/onnxruntime/DAS1.5/onnxruntime-1.15.0+das.opt1.dtk2504-cp310-cp310-linux_x86_64.whl
-   pip install https://download.sourcefind.cn:65024/directlink/4/dgl/DAS1.5/dgl-2.2.1+das.opt1.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl
+    pip install https://download.sourcefind.cn:65024/directlink/4/pytorch/DAS1.7/torch-2.5.1+das.opt1.dtk25042-cp310-cp310-manylinux_2_28_x86_64.whl
+    pip install https://download.sourcefind.cn:65024/directlink/4/vision/DAS1.7/torchvision-0.22.0+das.opt1.dtk25042-cp311-cp311-manylinux_2_28_x86_64.whl
+    pip install https://download.sourcefind.cn:65024/directlink/4/apex/DAS1.7/apex-1.5.0+das.opt1.dtk25042.torch271-cp311-cp311-manylinux_2_28_x86_64.whl
+    pip install https://download.sourcefind.cn:65024/directlink/4/onnxruntime/DAS1.7/onnxruntime-1.15.0+das.opt1.dtk2504-cp310-cp310-linux_x86_64.whl
+    pip install https://download.sourcefind.cn:65024/directlink/4/jax/DAS1.7/jax-0.4.34+das.opt1.dtk25042-py3-none-any.whl
+    pip install https://download.sourcefind.cn:65024/directlink/4/jax/DAS1.7/jax_rocm60_pjrt-0.4.34+das.opt1.dtk25042-py3-none-manylinux2014_x86_64.whl
+    pip install https://download.sourcefind.cn:65024/directlink/4/jax/DAS1.7/jax_rocm60_plugin-0.4.34+das.opt1.dtk25042-cp311-cp311-manylinux2014_x86_64.whl
+    pip install https://download.sourcefind.cn:65024/directlink/4/jax/DAS1.7/jaxlib-0.4.34+das.opt1.dtk25042-cp311-cp311-manylinux2014_x86_64.whl
+    pip install https://download.sourcefind.cn:65024/directlink/4/jax_triton/DAS1.7/jax_triton-0.2.0+das.opt1.dtk25042-py3-none-any.whl
+    pip install https://download.sourcefind.cn:65024/directlink/4/triton/DAS1.7/triton-3.1.0+das.opt1.dtk25042-cp311-cp311-manylinux_2_28_x86_64.whl
+    pip install https://download.sourcefind.cn:65024/directlink/4/transformer_engine/DAS1.7/transformer_engine-2.7.0+das.opt1.dtk25042-cp311-cp311-manylinux_2_28_x86_64.whl
+    pip install https://download.sourcefind.cn:65024/directlink/4/flash_attn/DAS1.7/flash_attn-2.6.1+das.opt1.dtk25042-cp311-cp311-manylinux_2_28_x86_64.whl
+    pip install https://download.sourcefind.cn:65024/directlink/4/fastpt/DAS1.7/fastpt-2.2.0+das.dtk25042-cp311-cp311-linux_x86_64.whl
+    pip install https://download.sourcefind.cn:65024/directlink/4/dgl/DAS1.7/dgl-2.2.1+das.opt1.dtk25042-cp311-cp311-manylinux_2_28_x86_64.whl
    ```
 
-   
 
 ## 2. 安装OneScience
-#### 从pypi或其它公共源安装
+#### 1. 从pypi或其它公共源安装
 
 ```shell
 pip install onescience
@@ -91,31 +98,44 @@ pip install onescience
 * 生信领域
 
   ```shell
-  pip install 'onescience[bio]'
+  pip install -c constraints.txt .[bio]
   ```
 
 * CFD领域
 
   ```shell
-  pip install 'onescience[cfd]'
+  pip install -c constraints.txt .[cfd]
   ```
 
  * Earth领域 
 
    ```shell
-   pip install  'onescience[earth]'
+   pip install -c constraints.txt .[earth]
    ```
 
-
-
-
-
-#### 源码安装
+#### 2. 源码安装
 
 ```shell
+# github
 git clone https://github.com/hpccube/OneScience.git
+
+# gitee
+git clone https://gitee.com/hpccube/onescience.git 
+
 cd onescience
-pip install .  -c constraints.txt 
+
+# 全领域环境安装
+pip install -c constraints.txt .
+
+分领域安装：
+    # 生信领域
+    pip install -c constraints.txt .[bio]
+  
+    # CFD领域
+    pip install -c constraints.txt .[cfd]
+
+    # Earth领域 
+    pip install -c constraints.txt .[earth]
 ```
 
 # 快速开始
@@ -145,7 +165,7 @@ pip install .  -c constraints.txt
 
 
 
-## 地球科学（AI for Earth)
+## 地球科学（AI for Earth）
 
 ### 海洋
 
@@ -815,10 +835,6 @@ slurm提交
 sbatch  slurm脚本
 ```
 
-
-
-
-
 **推理**
 
 ```shell
@@ -889,7 +905,7 @@ Evo2 是一款面向基因组的基础模型，基于 **StripedHyena 2** 架构�
 
 ```shell
 conda create -n your-name python=3.11 -y
-pip install packages of constraints.txt
+pip install packages of constraints.txt  # 安装dcu适配库
 pip install -c constraints.txt .[bio]
 ```
 
@@ -974,11 +990,9 @@ srun python tools/checkpoint_convert/convert_to_nemo.py \
 
 **单节点多卡训练**
 
-1. 需要加载dtk相关环境(以612为例)：
+1. 需要加载dtk相关环境(以508为例)：
     ```bash
-    source ~/dtk/dtk-25.04.1/env.sh
-    source ~/dtk/dtk-25.04.1/cuda/env.sh
-    module load compiler/gcc/12.2.0
+    module load sghpc-mpi-gcc
     ```
 2. 运行脚本进行训练或微调
     ```bash
@@ -1028,11 +1042,8 @@ train_multi_node_slurm_evo2.sh
 #SBATCH --gres=dcu:4 # 单节点使用显卡数
 #SBATCH -o evo2/logs%j.out     # log地址，如需要二级目标，需要先手动建立文件夹 
 
-# 612集群激活相关环境，508有所不同
-source ~/dtk/dtk-25.04.1/env.sh
-source ~/dtk/dtk-25.04.1/cuda/env.sh
-module load compilers/gcc/12.2.0
-source ~/conda.env
+# 508集群激活相关环境
+module load sghpc-mpi-gcc
 conda activate test-evo2env
 unset ROCBLAS_TENSILE_LIBPATH 
 
