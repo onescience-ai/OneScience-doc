@@ -54,25 +54,28 @@ OneScience应用官方发布店铺：[OneScience科学智能服务](https://www.
 
 ## 1. 依赖安装
 
-python版本：python>3.8（尽量使用python3.10,目前测试基于python3.10）
+python版本：python≥3.10（尽量使用python3.10,目前测试基于python3.10）
+
+**注意：因各个领域的Python版本不同，需分领域进行安装环境、测试**
 
 DCU平台： 
 
 1. 配置DTK环境：
 
-   方案一：
-    * 612集群：使用`module load` 直接加载DTK环境
-    * 508集群：使用`module load sghpc-mpi-gcc`直接加载DTK环境
+   方案一：在光合社区下载，下载地址： https://download.sourcefind.cn:65024/1/main/DTK-25.04.3 （需要在运行代码前手动加载DTK环境: `soruce {dtk目录}/env.sh`）
   
-   方案二： 在光合社区下载，下载地址： https://download.sourcefind.cn:65024/1/main/DTK-25.04.3 （需要在运行代码前手动加载DTK环境: `soruce {dtk目录}/env.sh`）
-
+   方案二： 
+   * 508集群：使用`module load sghpc-mpi-gcc`直接加载DTK环境
+  
 2. DAS软件包安装：使用pip从光合社区下载安装相关包
+    
+    **注意：DTK版本和库必须对应，本次更新对应dtk2504.03**
 
    ```shell
-    pip install https://download.sourcefind.cn:65024/directlink/4/pytorch/DAS1.7/torch-2.5.1+das.opt1.dtk25042-cp310-cp310-manylinux_2_28_x86_64.whl
+    pip install https://download.sourcefind.cn:65024/directlink/4/pytorch/DAS1.7/torch-2.5.1+das.opt1.dtk25042-cp311-cp311-manylinux_2_28_x86_64.whl
     pip install https://download.sourcefind.cn:65024/directlink/4/vision/DAS1.7/torchvision-0.22.0+das.opt1.dtk25042-cp311-cp311-manylinux_2_28_x86_64.whl
     pip install https://download.sourcefind.cn:65024/directlink/4/apex/DAS1.7/apex-1.5.0+das.opt1.dtk25042.torch271-cp311-cp311-manylinux_2_28_x86_64.whl
-    pip install https://download.sourcefind.cn:65024/directlink/4/onnxruntime/DAS1.7/onnxruntime-1.15.0+das.opt1.dtk2504-cp310-cp310-linux_x86_64.whl
+    pip install https://download.sourcefind.cn:65024/directlink/4/onnxruntime/DAS1.7/onnxruntime-1.19.2+das.opt1.dtk25042-cp311-cp311-manylinux_2_28_x86_64.whl
     pip install https://download.sourcefind.cn:65024/directlink/4/jax/DAS1.7/jax-0.4.34+das.opt1.dtk25042-py3-none-any.whl
     pip install https://download.sourcefind.cn:65024/directlink/4/jax/DAS1.7/jax_rocm60_pjrt-0.4.34+das.opt1.dtk25042-py3-none-manylinux2014_x86_64.whl
     pip install https://download.sourcefind.cn:65024/directlink/4/jax/DAS1.7/jax_rocm60_plugin-0.4.34+das.opt1.dtk25042-cp311-cp311-manylinux2014_x86_64.whl
@@ -83,6 +86,8 @@ DCU平台：
     pip install https://download.sourcefind.cn:65024/directlink/4/flash_attn/DAS1.7/flash_attn-2.6.1+das.opt1.dtk25042-cp311-cp311-manylinux_2_28_x86_64.whl
     pip install https://download.sourcefind.cn:65024/directlink/4/fastpt/DAS1.7/fastpt-2.2.0+das.dtk25042-cp311-cp311-linux_x86_64.whl
     pip install https://download.sourcefind.cn:65024/directlink/4/dgl/DAS1.7/dgl-2.2.1+das.opt1.dtk25042-cp311-cp311-manylinux_2_28_x86_64.whl
+    pip install https://download.sourcefind.cn:65024/directlink/9/onesicence/dtk-25.04.2/bionemo_noodles-0.1.2-cp311-cp311-manylinux_2_28_x86_64.whl
+    pip install https://download.sourcefind.cn:65024/directlink/9/onesicence/dtk-25.04.2/nemo_toolkit-2.5.0rc0-py3-none-any.whl
    ```
 
 
@@ -110,7 +115,7 @@ pip install onescience
  * Earth领域 
 
    ```shell
-   pip install -c constraints.txt .[earth]
+   pip install .
    ```
 
 #### 2. 源码安装
@@ -124,7 +129,7 @@ git clone https://gitee.com/hpccube/onescience.git
 
 cd onescience
 
-# 全领域环境安装
+# 基础环境安装
 pip install -c constraints.txt .
 
 分领域安装：
@@ -135,7 +140,7 @@ pip install -c constraints.txt .
     pip install -c constraints.txt .[cfd]
 
     # Earth领域 
-    pip install -c constraints.txt .[earth]
+    pip install .
 ```
 
 # 快速开始
