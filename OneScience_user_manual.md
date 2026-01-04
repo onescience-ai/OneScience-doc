@@ -1331,53 +1331,41 @@ CFD_Benchmark 项目（包括代码和模型参数）在[Apache 2.0](https://git
 
 该数据集中的数据使用 OpenFOAM 求得。数据集有两个文件 dataX 和 dataY。dataX 包含 981 个通道流样本几何形状的输入信息，dataY 包含对应的 OpenFOAM 求解结果。dataX 和 dataY 都具有相同的维度（Ns，Nc，Nx，Ny），其中第一轴是样本数（Ns），第二轴是通道数（Nc），第三和第四轴分别是 x 和 y 中的元素数量（Nx 和 Ny）。在输入数据 dataX 中，第一通道是计算域中障碍物的SDF（Signed distance function），第二通道是流动区域的标签，第三通道是计算域边界的 SDF。在输出数据 dataY 中，第一个通道是水平速度分量（Ux），第二个通道是垂直速度分量（Uy），第三个通道是流体压强（p）。
 
+曙光新一代机器平台数据集统一存放在：/public/onestore/onedatasets/DeepCFD
+
 <p align="center">
 <img src="./image/DeepCFD_DataStruct.png" height = "400" alt="" align=center />
 <br><br>
 <b></b> DeepCFD 数据集结构
 </p>
-
-
 用户也可以添加自己的数据集用于训练和推理。
 
 **训练**
 
-**单卡训练**
+**单GPU训练**
 
-```shell
-python3 deepcfd.py [OPTIONS]
-Options:
-    -d, --device        TEXT  device: 'cpu', 'cuda', 'cuda:0' (default: cuda if available)
-    -n, --net           TEXT  network architecture: UNetEx or AutoEncoder (default: UNetEx)
-    -mi, --mmodel-input PATH  input dataset with sdf1,flow-region and sdf2 fields (default: dataX.pkl)
-    -mo, --model-output PATH  output dataset with Ux,Uy and p (default: dataY.pkl)
-    -o, --output        PATH  model output (default: mymodel.pt)
-    -k, --kernel-size   INT   kernel size (default: 5)
-    -f, --filters       TEXT  filter size (default: 8,16,32,32)
-    -l, --learning-rate FLOAT learning rage (default: 0.001)
-    -e, --epochs        INT   number of epochs (default: 1000)
-    -b, --batch-size    INT   training batch size (default: 32)
-    -p, --patience      INT   number of epochs for early stopping (default: 300)
-    -v, --visualize           flag for visualizing ground-truth vs prediction plots (default: False)
+详细的训练参数可以参考`conf/deeocfd.yaml`文件中的参数注释
+
+```bash
+python train.py
 ```
 
-**多卡训练**
+**多GPU训练 (使用MPI)**
 
-```shell
-mpirun -np <num_GPUs> --allow-run-as-root python deepcfd.py
+```bash
+mpirun -np <num_GPUs> --allow-run-as-root python train.py
 ```
-
 若在 Docker 容器内运行，多GPU命令可能需加 `--allow-run-as-root`。
 
-torchrun启动多节点多卡训练：
+**多节点训练 (使用torchrun)**
 
-```shell
-torchrun --standalone --nnodes=<num_nodes> --nproc_per_node=<num_GPUs> main.py
+```bash
+torchrun --standalone --nnodes=<num_nodes> --nproc_per_node=<num_GPUs> train.py
 ```
 
-如果在支持slurm作业调度系统的环境下进行跨节点并行训练，可以执行如下脚本：
+**SLURM作业调度系统**
 
-```shell
+```bash
 sbatch slurm.sh
 ```
 
@@ -1394,8 +1382,6 @@ python inference.py
 **许可证** 
 
 DeepCFD 项目（包括代码和模型参数）在[Apache 2.0](https://github.com/mdribeiro/DeepCFD/blob/master/LICENSE)许可下提供，可免费用于学术研究和商业用途。
-
-
 
 #### Vortex_shedding_MGN
 
@@ -1435,6 +1421,8 @@ cd raw_dataset
 sh download_dataset.sh cylinder_flow
 ```
 
+曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/vortex_shedding_mgn
+
 **训练** 
 
 需要额外安装dgl依赖包，请执行以下命令：
@@ -1460,6 +1448,8 @@ pip install tensorflow
 ```shell
 python train.py
 ```
+
+具体训练参数的使用说明可以查看conf目录下的mgn_cylinderflow.yaml文件
 
 **多卡训练**
 
@@ -1549,6 +1539,8 @@ bash download_dataset.sh Water ./data/
 
 其中，`Water`为数据集名称，  `./data/`为数据存储的目录
 
+曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/lagrangian_mgn
+
 **训练** 
 
 需要额外安装dgl依赖包，请执行以下命令：
@@ -1590,6 +1582,8 @@ HYDRA_FULL_ERROR=1 python train.py ...
 ```shell
 python train.py +experiment=water data.data_dir=./data/Water resume_dir=./model/Water
 ```
+
+具体参数说明可以参考conf目录下的config.yaml文件中的注释
 
 **多卡训练**
 
@@ -1657,9 +1651,15 @@ Lagrangian_MGN 项目（包括代码和模型参数）在[Apache 2.0](https://gi
 
 Transolver是一种基于物理感知令牌的Transformer PDE求解器，通过将网格点自适应划分为物理相关的切片，实现令牌级别的物理注意力计算，显著降低计算复杂度并提升几何泛化能力。其核心特点包括线性复杂度的高效注意力机制、对非结构化网格的天然适应性，以及在复杂物理场景和分布外条件下的强泛化性能。
 
+除了基础版本Transolver我们还引入了Transolver++模型[[Paper]](https://arxiv.org/pdf/2502.02414)，采用了 局部自适应机制 和 切片重参数化（slice reparameterization） 技术。这些方法使得模型能够自适应地控制切片权重的分布，避免了物理状态之间的区分度丧失。具体来说，Ada-Temp 调整通过动态微调 softmax 函数的温度，确保在必要时产生更加集中或尖锐的分布。此外，使用 Gumbel-Softmax 进行可微分采样，使得 Transolver++ 即使在大规模数据上，也能保持强健和多样的物理状态表示。
+
+可以通过conf目录下的transolver_car.yaml文件中选择相应的Transolver++模型。
+
 **数据集准备** 
 
 原始数据可以此处[[下载]](http://www.nobuyuki-umetani.com/publication/mlcfd_data.zip)，由[Nobuyuki Umetani](https://dl.acm.org/doi/abs/10.1145/3197517.3201325)提供。
+
+曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/Transolver-Car-Design
 
 **训练** 
 
@@ -1669,51 +1669,24 @@ Transolver是一种基于物理感知令牌的Transformer PDE求解器，通过�
 pip install http://112.11.119.99:18000/debug/fastpt/das1.5/torch_cluster-1.6.3-cp310-cp310-manylinux_2_28_x86_64.whl
 ```
 
-​	非DCU环境请执行以下命令安装torch_cluster依赖包
+2. 非DCU环境请执行以下命令安装torch_cluster依赖包
 
 ```shell
 pip install torch_cluster
 ```
 
-2. 训练和评估模型
-
-参数说明
-
-| 参数名                    | 类型  | 默认值                                   | 作用说明                                                |
-| ------------------------- | ----- | ---------------------------------------- | ------------------------------------------------------- |
-| `--data_dir`              | str   | `./dataset/mlcfd_data/training_data`     | 训练数据所在目录路径，包含所有原始CFD数据文件。         |
-| `--preprocessed_save_dir` | str   | `./dataset/mlcfd_data/preprocessed_data` | 预处理数据保存目录，用于存储处理后的训练/验证数据。     |
-| `--model_save_dir`        | str   | `./metrics`                              | 训练后的模型保存目录。                                  |
-| `--fold_id`               | int   | 0                                        | 选择哪个param子文件夹作为测试/验证集。                  |
-| `--gpu`                   | int   | 0                                        | 指定使用的GPU编号，默认为0，若无GPU则使用CPU。          |
-| `--val_iter`              | int   | 10                                       | 验证时每隔多少个训练迭代执行一次模型验证。              |
-| `--cfd_config_dir`        | str   | `cfd/cfd_params.yaml`                    | CFD仿真参数配置文件路径。                               |
-| `--cfd_model`             | str   | `Transolver`                             | 选择的CFD模型名称。                                     |
-| `--cfd_mesh`              | bool  | False                                    | 是否使用CFD网格信息，启用后会使用网格相关特征。         |
-| `--r`                     | float | 0.2                                      | 影响图神经网络邻域范围的半径参数。                      |
-| `--weight`                | float | 0.5                                      | 压力项损失的权重比例，默认0.5。                         |
-| `--lr`                    | float | 0.001                                    | 模型训练时初始的学习率。                                |
-| `--batch_size`            | int   | 1                                        | 训练或验证时的批大小。                                  |
-| `--nb_epochs`             | int   | 200                                      | 总训练轮数。                                            |
-| `--preprocessed`          | int   | 1                                        | 是否使用预处理数据，1为使用，0为不使用。                |
-| `--result_dir`            | str   | `./results`                              | 推理结果保存的根目录，包括npy、vtk、vis等子目录。       |
-| `--save_vtk`              | bool  | False                                    | 是否保存推理预测结果为VTK文件，便于后续可视化。         |
-| `--visualize`             | bool  | False                                    | 是否基于VTK文件生成可视化图片，需配合`--save_vtk`使用。 |
-
-
-我们在文件夹`./scripts/`提供了运行的脚本，脚本中默认为单卡执行。您可以使用以下命令执行:
-
 **单卡训练**
 
 ```shell
-bash scripts/Transolver.sh # for Training 
-bash scripts/Evaluation.sh # for Evaluation
+python train.py
 ```
+
+详细的训练参数可以参考conf/transolver_car.yaml文件中的参数注释
 
 **多卡训练**
 
 ```shell
-mpirun -np <num_GPUs> --allow-run-as-root python main.py
+mpirun -np <num_GPUs> --allow-run-as-root python train.py
 ```
 
 若在 Docker 容器内运行，多GPU命令可能需加 `--allow-run-as-root`
@@ -1721,7 +1694,7 @@ mpirun -np <num_GPUs> --allow-run-as-root python main.py
 torchrun启动多节点多卡训练：
 
 ```shell
-torchrun --standalone --nnodes=<num_nodes> --nproc_per_node=<num_GPUs> main.py
+torchrun --standalone --nnodes=<num_nodes> --nproc_per_node=<num_GPUs> train.py
 ```
 
 如果在支持slurm作业调度系统的环境下进行跨节点并行训练，可以执行如下脚本：
@@ -1730,21 +1703,15 @@ torchrun --standalone --nnodes=<num_nodes> --nproc_per_node=<num_GPUs> main.py
 sbatch slurm.sh
 ```
 
-注意: 您需要将参数 `--data_dir `和 `--preprocessed_save_dir `更改为数据集路径。这里的`data_dir`用于原始数据，`preprocessed_save_dir`则用于保存预处理后的数据。
+注意: 您需要将参数 `data_dir `和 `preprocessed_save_dir `更改为数据集路径。这里的`data_dir`用于原始数据，`preprocessed_save_dir`则用于保存预处理后的数据。
 
-如果您已经下载或生成了预处理的数据，可以将`--preprocessed`更改为True以加快速度，不使用`--preprocessed`时默认为true。
+**推理和可视化:**
 
-在推理时，加入`--save_vtk`选项可以将模型预测的结果保存为vtk文件（保存在results文件夹内），即可paraview中进行可视化。
+```bash
+python inference.py
+```
 
-加入`--visualize`选项可以直接将模型预测的结果直接进行可视化展示，不过生成的图片为静态的，不能转换视角，这里更建议使用paraview。`--visualize`选项需与`--save_vtk`选项搭配使用。
-
-3.您也可以选择添加自己的模型。以下是说明：
-
--在文件夹`./models/`下添加模型文件。
-
--将模型配置添加到`./main.py`中。
-
--在文件夹 `./scripts/`下添加脚本文件，并更改参数--model。
+生成可视化结果：启用 save_vtk: True 保存 VTK 文件，可使用 ParaView 进行高级可视化。启用 visualize: True 生成静态可视化图片。
 
 **许可证** 
 
@@ -1769,49 +1736,37 @@ Transolver-Car-Design 项目（包括代码和模型参数）在[Apache 2.0](htt
 
 Transolver是一种基于物理感知令牌的Transformer PDE求解器，通过将网格点自适应划分为物理相关的切片，实现令牌级别的物理注意力计算，显著降低计算复杂度并提升几何泛化能力。其核心特点包括线性复杂度的高效注意力机制、对非结构化网格的天然适应性，以及在复杂物理场景和分布外条件下的强泛化性能。
 
+除了基础版本Transolver我们还引入了Transolver++模型[[Paper]](https://arxiv.org/pdf/2502.02414)，采用了 局部自适应机制 和 切片重参数化（slice reparameterization） 技术。这些方法使得模型能够自适应地控制切片权重的分布，避免了物理状态之间的区分度丧失。具体来说，Ada-Temp 调整通过动态微调 softmax 函数的温度，确保在必要时产生更加集中或尖锐的分布。此外，使用 Gumbel-Softmax 进行可微分采样，使得 Transolver++ 即使在大规模数据上，也能保持强健和多样的物理状态表示。
+
+可以通过conf目录下的transolver_airfrans.yaml文件中选择相应的Transolver++模型。
+
 **数据集准备** 
 
 实验数据由[AirfRANS](https://github.com/Extrality/AirfRANS)提供。您可以通过此[链接](https://data.isir.upmc.fr/extrality/NeurIPS_2022/Dataset.zip)直接下载（9.3GB），可以通过此通过此[链接](https://airfrans.readthedocs.io/en/latest/notes/introduction.html)查看数据集的一些描述。
 
+曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/Transolver-Airfoil-Design
+
 **训练** 
 
-1. 需要额外安装torch_cluster依赖包，请执行以下命令：
+需要额外安装torch_cluster依赖包，请执行以下命令：
 
 ```
 pip install http://112.11.119.99:18000/debug/fastpt/das1.5/torch_cluster-1.6.3-cp310-cp310-manylinux_2_28_x86_64.whl
 pip install seaborn
 ```
 
-2. 训练
-
-参数说明
-
-| 参数名          | 类型  | 默认值              | 作用说明                                                     |
-| --------------- | ----- | ------------------- | ------------------------------------------------------------ |
-| `--data_path`   | str   | `./dataset/Dataset` | 数据集路径。注意不要在路径末尾添加多余空格。                 |
-| `--save_path`   | str   | `./metrics`         | 模型及相关指标的保存路径。                                   |
-| `--result_path` | str   | `./results`         | 预测结果保存路径。                                           |
-| `--model`       | str   | `Transolver`        | 选择训练的模型，可选项包括 Transolver, MLP, GraphSAGE, PointNet, GUNet。默认 Transolver。 |
-| `-n, --nmodel`  | int   | 1                   | 训练模型的数量，用于标准差估计。默认值为1。                  |
-| `-w, --weight`  | float | 1                   | 表面损失项前的权重。默认值为1。                              |
-| `-t, --task`    | str   | `full`              | 训练任务类型，可选 "full"、"scarce"、"reynolds"、"aoa"。默认 "full"。 |
-| `-s, --score`   | int   | 0                   | 是否在训练模型后直接进行推理评估，0表示不计算，非0表示计算。默认0。 |
-| `--gpu`         | int   | 0                   | 指定使用的GPU编号，默认为0，如无GPU则使用CPU。               |
-| `-n_test`       | int   | 3                   | 进行推理的翼型数量，将从给定数据集中随机抽取。默认3个。      |
-
-我们在文件夹`./scripts/`提供了运行的脚本，脚本中默认为单卡执行。您可以使用以下命令执行:
-
 **单卡训练**
 
 ```shell
-bash scripts/Transolver.sh # for Training Transolver
-bash scripts/Evaluation.sh # for Evaluation
+python train.py
 ```
+
+详细的训练参数可以参考transolver_airfrans.yaml文件中的参数注释
 
 **多卡训练**
 
 ```shell
-mpirun -np <num_GPUs> --allow-run-as-root python main.py
+mpirun -np <num_GPUs> --allow-run-as-root python train.py
 ```
 
 若在 Docker 容器内运行，多GPU命令可能需加 `--allow-run-as-root`
@@ -1819,7 +1774,7 @@ mpirun -np <num_GPUs> --allow-run-as-root python main.py
 torchrun启动多节点多卡训练：
 
 ```shell
-torchrun --standalone --nnodes=<num_nodes> --nproc_per_node=<num_GPUs> main.py
+torchrun --standalone --nnodes=<num_nodes> --nproc_per_node=<num_GPUs> train.py
 ```
 
 如果在支持slurm作业调度系统的环境下进行跨节点并行训练，可以执行如下脚本：
@@ -1828,9 +1783,13 @@ torchrun --standalone --nnodes=<num_nodes> --nproc_per_node=<num_GPUs> main.py
 sbatch slurm.sh
 ```
 
-注意：您需要将参数`--my_path`更改为数据集路径。`-model`参数可以选择模型，本项目中共支持5个模型Transolver, MLP, GraphSAGE, PointNet, GUNet。可以同时训练多个模型，但是建议一次只训练一个模型。
+**推理和可视化:**
 
-3. 使用不同设置测试模型。此基准支持四种类型的设置。
+```bash
+python inference.py
+```
+
+使用不同设置测试模型。此基准支持四种类型的设置。
 
 | Settings                                     | Argument      |
 | -------------------------------------------- | ------------- |
@@ -1838,16 +1797,6 @@ sbatch slurm.sh
 | Use scarce data                              | `-t scarce`   |
 | Test on out-of-distribution Reynolds         | `-t reynolds` |
 | Test on out-of-distribution Angle of Attacks | `-t aoa`      |
-
-4. 您也可以选择添加自己的模型。以下是说明：
-
--在文件夹`./models/`下添加模型文件。
-
--在`./params.yaml`中添加模型参数详细信息。
-
--将模型配置添加到`./main.py`中。
-
--在文件夹 `./scripts/`下添加脚本文件，并更改参数--model。
 
 **许可证** 
 
@@ -1863,18 +1812,13 @@ Transolver-Airfoil-Design 项目（包括代码和模型参数）在[Apache 2.0]
 
 MeshTransformer是一种基于网格变换器的神经网络架构，专门用于复杂湍流流体动力学的预测。其核心特点在于通过节点聚类和图池化将高分辨率非均匀网格压缩为粗粒度表示，从而在降低计算复杂度的同时，保留关键空间结构信息；随后在聚类中心上应用多头自注意力机制，实现单步内全局依赖建模，有效捕捉气流中的长程相互作用。解码器通过图神经网络将粗粒度特征上采样至原始网格，实现速度和压力场的自回归预测。该模型在多个流体数据集上优于现有方法，尤其擅长处理动态、非定常湍流，且注意力机制可自适应气流结构，体现出较强的物理可解释性。
 
-<p align="center">
-<img src="./image/Eagle.png" height = "220" alt="" align=center />
-<br><br>
-<b></b>MeshTransformer 模型架构 
-</p>
-
-
 **数据集准备** 
 
 Eagle数据集中模拟了一架二维无人机在具有不同地面轮廓的二维场景中飞行时产生的复杂气流。尽管场景的几何形状在变化，无人机的轨迹保持不变：无人机从场景中心起飞，并在靠近地面表面悬停。在飞行过程中，两个螺旋桨高速产生的气流相互作用，并与场景结构产生复杂的湍流。为了产生各种不同的模拟结果，我们通过对一定范围内随机采样的点进行插值，程序性地生成大量地面轮廓。插值阶数的选择会导致截然不同的地面轮廓，从而使每次模拟产生完全不同的结果。EAGLE 数据集包含三种主要的几何类型，根据插值方式不同分为：（i）阶梯型（Step）：表面点使用阶梯函数（零阶插值）连接，这会产生非常陡峭的角度，当无人机在阶梯上方悬停时，气流变化剧烈；（ii）三角型（Triangular）：表面点使用线性函数（一阶插值）连接，导致场景中不同位置出现许多小涡流；（iii）样条型（Spline）：表面点使用带平滑边界的样条函数连接，产生长且快速的气流尾迹，偶尔形成复杂的涡流结构。
 
 你可以从[此链接](https://datasets.liris.cnrs.fr/eagle-version1)下载数据集。
+
+曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/Eagle
 
 模拟数据存储在单个numpy文件(.npz)中，包含二维节点位置、类型、速度和压力信息。边信息存储在另一个文件(`triangles.npy`)中，为三角形顶点三元组。以下为各文件对应的SHA256校验和：
 
@@ -1912,10 +1856,10 @@ constrained_kmeans_xx.npy是使用clusterize_eagle.py生成的聚类数据，聚
 
 **单卡训练：**
 
-使用以下命令训练模型：
+使用以下命令训练模型，详细的训练参数可以参考graphvit_eagle.yaml文件中的参数注释：
 
 ```bash
-python train_graphvit.py --dataset-path XX --cluster-path XX --model-name "graphvit_10" --output-path "trained_models/graphvit" --n-cluster=10
+python train_graphvit.py
 ```
 
 注意：此脚本需要预先计算好的聚类数据，聚类文件可从数据集主页下载。如果需要，也可以用脚本 `clusterize_eagle.py` 重新生成聚类：
@@ -1964,7 +1908,7 @@ $$
 - $\sigma_v$ 和 $\sigma_p$：速度和压力的标准差（硬编码于数据加载器）
 
 ```bash
-python eval_graphvit.py --ckpt "./trained_models/graphvit/graphvit_10.nn" --dataset-path ./Eagle_dataset --cluster-path ./Eagle_dataset --n-cluster 10
+python eval_graphvit.py
 ```
 
 **许可证** 
@@ -1983,8 +1927,6 @@ CFDBench 是一个用于评估在具有各种边界条件、物理特性和域�
 <br><br>
 <b></b> 
 </p>
-
-
 **模型结构** 
 
 
@@ -2020,8 +1962,6 @@ CFDBench 是一个用于评估在具有各种边界条件、物理特性和域�
 <br><br>
 <b></b>自回归和非自回归模型示意图 
 </p>
-
-
 **数据集准备** 
 
 数据集中包括的四个流动问题，
@@ -2044,6 +1984,8 @@ CFDBench 是一个用于评估在具有各种边界条件、物理特性和域�
 - [HuggingFace](https://huggingface.co/datasets/chen-yingfa/CFDBench-raw)
 - [Baidu Drive (百度网盘)](https://pan.baidu.com/s/1p0q60cv2hFZ7UcIf3XKSaw?pwd=cfd4) (提取码: cfd4)
 
+曙光新一代机器平台数据集统一存放在：/public/onestore/onedatasets/CFDBench
+
 将下载的数据移动到`data`目录中，如下所示
 
 ```
@@ -2065,7 +2007,7 @@ README.md
 
 **单卡训练**
 
-运行`train.py`或`train_auto.py`分别训练非自回归或自回归模型。使用`--model`指定模型，它必须是以下之一：
+运行`train.py`或`train_auto.py`分别训练非自回归或自回归模型。使用`conf/cfdbench.yaml`中的`model.name`指定模型，它必须是以下之一：
 
 | Model                           | Value for `--model` | Script          |
 | ------------------------------- | ------------------- | --------------- |
@@ -2079,32 +2021,29 @@ README.md
 | Autoregressive U-Net            | `unet`              | `train_auto.py` |
 | Autoregressive FNO              | `fno`               | `train_auto.py` |
 
-例如，使用FNO模型模拟方腔流子集中的所有子集：
-
+例如，使用FNO模型模拟方腔流子集中的所有子集,需要在`conf/cfdbench.yaml`中修改`data_name`为`cavity_prop_bc_geo`, `task_type`修改为`auto`，`model.name`修改为`fno`：
 ```bash
-python train_auto.py --model fno --data_name cavity_prop_bc_geo
+python train_auto.py
 ```
 
-使用DeepONet模型模拟坝流中的 PROP + GEO 子集：
+使用DeepONet模型模拟坝流中的 PROP + GEO 子集，需要将`data_name`为`dam_prop_geo`，`model.name`修改为`DeepONet`,`task_type`修改为`static`：
 
 ```bash
-python train.py --model deeponet --data_name dam_prop_geo
+python train.py
 ```
-
-默认情况下，结果将保存到`./result/`目录，但可以使用`--output_dir`参数进行自定义。
+默认情况下，结果将保存到`./result/`目录，可以修改`output_dir`参数进行自定义。
 
 **多卡训练：**
 
-```shell
-mpirun -np <num_GPUs> --allow-run-as-root python train_auto.py --model unet --data_name tube_prop_bc_geo
+```bash
+mpirun -np <num_GPUs> --allow-run-as-root python train_auto.py 
 ```
-
 若在 Docker 容器内运行，多GPU命令可能需加 `--allow-run-as-root`。
 
 torchrun启动多节点多卡训练：
 
 ```bash
-torchrun --standalone --nnodes=<num_nodes> --nproc_per_node=<num_GPUs> train_auto.py ...
+torchrun --standalone --nnodes=<num_nodes> --nproc_per_node=<num_GPUs> train_auto.py
 ```
 
 如果在支持slurm作业调度系统的环境下进行跨节点并行训练，可以执行如下脚本：
@@ -2113,13 +2052,11 @@ torchrun --standalone --nnodes=<num_nodes> --nproc_per_node=<num_GPUs> train_aut
 sbatch slurm.sh
 ```
 
-如需更多选项，如模型超参数，请运行`python train.py -h`或`python train_auto.py -h`。
-
 注：在cylinder数据集中使用自回归模型训练时，会生成当前目录下生成dataset目录，用于存储预处理后的数据，这样在使用其他模型时能直接读取。
 
 **推理**
 
-运行`train.py` 或 `train_auto.py`时使用`--mode test`参数
+运行`train.py` 或 `train_auto.py`时使用`--mode test`参数，默认为`tran_test`模型，既训练又推理
 
 **超算互联网使用**
 
@@ -2134,17 +2071,6 @@ CFDbench 项目（包括代码和模型参数）在[Apache 2.0]([luo-yining/CFDB
 **模型简介** 
 
 边界嵌入神经算子（BENO）是一个新型的算子网络，该算子将复杂边界形状和非均匀边界值合并到椭圆偏微分方程的求解中。
-
-**模型结构** 
-
-BENO模型架构如下所示：
-
-<p align="center">
-<img src="./image/beno_arch.png" height = "220" alt="" align=center />
-<br><br>
-<b></b>BENO模型架构 
-</p>
-
 
 **数据集准备** 
 
@@ -2165,19 +2091,19 @@ run_beno.ipynb
 README.md
 ```
 
+曙光新一代机器平台数据集统一存放在：/public/onestore/onedatasets/BENO
+
 **训练** 
 
 **单卡训练：**
 
-使用以下命令训练BENO，具体使用哪个数据集可以在代码中更改
+详细的训练参数可以参考beno.yaml文件中的参数注释
 
 ```bash
-python train.py --dataset_type=32x32 --epochs 1000
+python train.py
 ```
 
-运行`python train.py -h`可以查看各参数作用
-
-多卡训练：
+**多卡训练：**
 
 ```bash
 mpirun -np <num_GPUs> --allow-run-as-root python train.py
@@ -2197,12 +2123,12 @@ torchrun --standalone --nnodes=<num_nodes> --nproc_per_node=<num_GPUs> train.py
 sbatch slurm.sh
 ```
 
-**推理**
+**推理**:
 
 要分析结果，请使用以下命令：
 
 ```code
-python analysis.py 
+python inference.py 
 ```
 
 **许可证** 
@@ -2222,6 +2148,8 @@ PDENNEval 对 8 种用于偏微分方程（PDE）的神经网络（NN）方法�
 **数据集准备** 
 
 我们评估中使用的数据来自两个来源： [PDEBench](https://darus.uni-stuttgart.de/dataset.xhtml?persistentId=doi:10.18419/darus-2986) 和自生成的数据。
+
+曙光新一代机器平台数据集统一存放在：/public/onestore/onedatasets/PDENNEval
 
 PDEBench 提供了涵盖广泛偏微分方程（PDE）的大规模数据集。可以从 [DaRUS 数据库](https://darus.uni-stuttgart.de/dataset.xhtml?persistentId=doi:10.18419/darus-2986) 下载这些数据集。我们工作中使用的数据文件如下：
 
@@ -2865,8 +2793,6 @@ for j, data in enumerate(train_dataloader):
 
 可通过enumerate逐个获取dataloader内容，invar和outvar维度为:[batch, in/output_steps, channels, 721, 1440]，例如[1, 1, 20, 721, 1440]。
 
-
-
 **该数据已经过均值-标准差的z-score标准化，无需再次执行类似归一化等操作**。
 
 具体均值、标准差数值在/public/onestore/onedatasets/ERA5/newh5/stats/*.npy中，每个npy包含[1, N, 1, 1]维度的相应数值，N的具体顺序参考上层文件夹metadata.json中数据通道顺序。
@@ -2947,33 +2873,24 @@ python run_alphafold.py \
 
 #### DeepCFD管道流数据集
 
-DeepCFD管道流数据集是用SimeFoam求解器模拟了1000多个实例的二维定常渠道绕过随机形状障碍物的数据集。对于每个实例，通过从随机形状生成器中对其进行采样来使用新的障碍网格。生成器基于五种不同的基本形状(圆形、正方形、前向三角形、后向三角形和菱形)创建障碍形状，方法是在给定的方向范围内随机移动用于构建这些形状的点。区域尺寸沿水流方向为260 mm，在垂直于水流方向为120 mm。网格单元的数量随所用形状的不同而不同，但基本单元大小约为1 mm时，平均单元数约为30,000个。边界条件保持不变，入口(左侧)径向速度为0.1m/S，出口(右侧)为零，顶部/底部和障碍墙为无滑移边界条件。此外，层流动态粘性设置为1×10^−4^m^2^/S。数据被保存为pickle格式，可以直接通过pickle.load读取数据集，然后通过下述方法构造dataloader：
+DeepCFD管道流数据集是用SimeFoam求解器模拟了1000多个实例的二维定常渠道绕过随机形状障碍物的数据集。对于每个实例，通过从随机形状生成器中对其进行采样来使用新的障碍网格。生成器基于五种不同的基本形状(圆形、正方形、前向三角形、后向三角形和菱形)创建障碍形状，方法是在给定的方向范围内随机移动用于构建这些形状的点。区域尺寸沿水流方向为260 mm，在垂直于水流方向为120 mm。网格单元的数量随所用形状的不同而不同，但基本单元大小约为1 mm时，平均单元数约为30,000个。边界条件保持不变，入口(左侧)径向速度为0.1m/S，出口(右侧)为零，顶部/底部和障碍墙为无滑移边界条件。此外，层流动态粘性设置为1×10^−4^m^2^/S。数据已经被封装为统一接口可以通过下述方法构造dataloader：
 
 ```
-x = pickle.load(open(options["model_input"], "rb"))
-y = pickle.load(open(options["model_output"], "rb"))
-indices = list(range(len(x)))
-random.shuffle(indices)
-x = x[indices]
-y = y[indices]
-x = torch.FloatTensor(x)
-y = torch.FloatTensor(y)
-train_data, test_data = split_tensors(x, y, ratio=0.7)
-train_dataset, test_dataset = TensorDataset(*train_data), TensorDataset(*test_data)
-train_loader = torch.utils.data.DataLoader(
-    train_dataset,
-    batch_size=batch_size,
-    sampler=train_sampler,
-    shuffle=(train_sampler is None),
-)
-for batch in train_loader:
-	x, y = batch
-	output = model(x)
+from onescience.datapipes import DeepCFDDatapipe
+datapipe = DeepCFDDatapipe(cfg.datapipe, distributed=(dist.world_size > 1))
+train_loader, train_sampler = datapipe.train_dataloader()
+test_loader, test_sampler = datapipe.test_dataloader()
+iterator = tqdm(train_loader, desc=f"Epoch {epoch}", disable=(dist.rank != 0))
+for batch in iterator:
+    x = batch['x'].to(device)
+    y = batch['y'].to(device)
 ```
 
 该接口返回的x和y分别表示几何特征输入和流场物理量输出。x中包含3个通道，分别为障碍物表面符号距离函数，多标签流体区域通道和顶部/底部表面符号距离函数。y中也包含3个通道，分别为模拟得到的物理场：水平速度分量 Ux，垂直速度分量 Uy 和压力场 p。
 
 下载：[DeepCFD data](https://zenodo.org/record/3666056/files/DeepCFD.zip?download=1)
+
+曙光新一代机器平台数据集统一存放在：/public/onestore/onedatasets/DeepCFD
 
 #### CFDBench数据集
 
@@ -2986,61 +2903,42 @@ CFDBench 数据集中包括的四个流动问题，
 
 对于每个问题，我们生成具有不同操作参数的流动，这是我们用来指三种条件的组合的术语：(1)边界BC，(2)流体物理性质(PROP)，和(3)场的几何形状(GEO)。每种运行参数对应一个子集。在每个子集中，相应的操作条件是变化的，而其他参数保持不变。数据使用npy文件存储，是NumPy 使用的标准二进制文件格式。每组数据下包含u.npy和v.npy以及一个json文件（用于描述这组数据对应的物理条件）
 
-以自回归模型为例，onescience通过`onescience.utils.cfdbench.dataset.get_auto_dataset`接口提供数据读取，需要用户在传入的参数中指定data_name，数据路径和归一化参数。自回归模型在使用数据集时还需要指定时间步长delta_time。在主函数中，通过下述方法构造dataloader：
+onescience通过`onescience.datapipes.cfd.CFDBenchDatapipe`接口提供数据读取。在主函数中，通过下述方法构造dataloade
 
 ```
-train_data, dev_data, test_data = get_auto_dataset(
-    data_dir=data_dir,
-    data_name=args.data_name,
-    delta_time=args.delta_time,
-    norm_props=bool(args.norm_props),
-    norm_bc=bool(args.norm_bc),
-    rank=dist.rank,
-)
-train_loader = DataLoader(
-    train_data,
-    batch_size=batch_size,
-    collate_fn=collate_fn,
-    sampler=sampler,
-    shuffle=False,
-    drop_last=True,
-)
+from onescience.datapipes import CFDBenchDatapipe
+datapipe = CFDBenchDatapipe(cfg.datapipe, distributed=(dist.world_size > 1))
+train_loader, train_sampler = datapipe.train_dataloader()
+val_loader, val_sampler = datapipe.val_dataloader()
 for step, batch in enumerate(train_loader):
-    inputs = batch['inputs']        # 形状: [batch_size, 3, 64, 64]
-    label = batch['label']          # 形状: [batch_size, 3, 64, 64]  
-    case_params = batch['case_params']  # 形状: [batch_size, 5]
+    # Move to device
+    batch = {k: v.to(dist.device) for k, v in batch.items()}
+    outputs = model(**batch)
 ```
 
-该接口返回的batch中，包含以下数据：输入流场 (inputs)：包含速度场合边界条件掩码；case_params: [batch_size, 5] - 案例物理参数(密度、粘度、入口速度、高度、宽度)；label: [batch_size, 3, 64, 64] - 目标流场(u, v, mask)。
+该接口返回的batch中，包含以下数据：
+
+当配置为 `task_type: "auto"`（自回归模式）时，`batch` 字典包含用于时间演化训练的四组张量，它们会全部被传入 Device 端（GPU）。其中包括 **`"inputs"`**，形状为 `(B, 2, H, W)`，代表当前时刻 $t$ 的流场速度分量（u, v）；**`"label"`**，形状同为 `(B, 2, H, W)`，代表下一时刻 $t+\Delta t$ 的流场真值；**`"mask"`**，形状为 `(B, 1, H, W)`，是从原始数据分离出的几何掩码（1表示流体，0表示障碍物）；以及 **`"case_params"`**，形状为 `(B, N)`，是归一化后的物理参数向量（如雷诺数、几何尺寸等）。这行代码将上述所有 Tensor 移动到显存，模型利用 `inputs`、`mask` 和 `case_params` 来预测下一时刻的状态，并与 `label` 计算损失。
+
+当配置为 `task_type: "static"`（非自回归模式）时，`batch` 字典包含用于参数到流场映射训练的三组张量，同样会全部被传入 Device 端。其中包括 **`"case_params"`**，形状为 `(B, N)`，作为模型的主要输入条件；**`"t"`**，形状为 `(B, 1)`，代表当前数据对应的时间帧索引（用于告知模型这是模拟过程中的哪个阶段）；以及 **`"label"`**，形状为 `(B, 3, H, W)`，包含了完整的 u、v 速度分量和几何 mask。在这种模式下，数据被移动到显存后，模型通常利用 `case_params` 和 `t` 直接预测对应的完整流场 `label`。
 
 在超算互联网使用： [商品详情](https://www.scnet.cn/ui/mall/detail/goods?type=software&common1=DATA&shopId=1846026866430099458&id=1871120393854332929&resource=DATA&keyword=PDEBench)
 
 下载链接： [HuggingFace](https://huggingface.co/datasets/chen-yingfa/CFDBench)
 
+曙光新一代机器平台数据集统一存放在：/public/onestore/onedatasets/CFDBench
+
 #### Eagle无人机数据集：
 
 Eagle数据集中模拟了一架二维无人机在具有不同地面轮廓的二维场景中飞行时产生的复杂气流。尽管场景的几何形状在变化，无人机的轨迹保持不变：无人机从场景中心起飞，并在靠近地面表面悬停。在飞行过程中，两个螺旋桨高速产生的气流相互作用，并与场景结构产生复杂的湍流。为了产生各种不同的模拟结果，我们通过对一定范围内随机采样的点进行插值，程序性地生成大量地面轮廓。插值阶数的选择会导致截然不同的地面轮廓，从而使每次模拟产生完全不同的结果。EAGLE 数据集包含三种主要的几何类型，根据插值方式不同分为：（i）阶梯型（Step）：表面点使用阶梯函数（零阶插值）连接，这会产生非常陡峭的角度，当无人机在阶梯上方悬停时，气流变化剧烈；（ii）三角型（Triangular）：表面点使用线性函数（一阶插值）连接，导致场景中不同位置出现许多小涡流；（iii）样条型（Spline）：表面点使用带平滑边界的样条函数连接，产生长且快速的气流尾迹，偶尔形成复杂的涡流结构。
 
-onescience通过`onescience.datapipes.eagle,EagleDataset`接口提供数据读取，需要用户在训练脚本中设置相关参数，以GraphViT模型为例展示EAGLE数据获取方法：
+onescience通过`onescience.datapipes.cfd.EagleDatapipe`接口提供数据读取，需要用户在conf/graphvit_eagle.yaml中设置相关参数，以GraphViT模型为例展示EAGLE数据获取方法：
 
 ```
-train_dataset = EagleDataset(
-    args.dataset_path,
-    cluster_path=args.cluster_path,
-    splits_path=args.splits_path,
-    split="train",
-    window_length=args.horizon_train,
-    n_cluster=args.n_cluster,
-    normalized=True,
-)
-train_dataloader = DataLoader(
-    train_dataset,
-    batch_size=args.batch_size,
-    shuffle=True,
-    num_workers=1,
-    pin_memory=False,
-    collate_fn=collate,
-)
+from onescience.datapipes import EagleDatapipe
+datapipe = EagleDatapipe(params=cfg_data, distributed=(manager.world_size > 1))
+train_dataloader, train_sampler = datapipe.train_dataloader()
+val_dataloader, val_sampler = datapipe.val_dataloader()
 ```
 
 通过枚举逐个获取dataloader内容，数据维度及字段说明：
@@ -3054,13 +2952,14 @@ for i, x in enumerate(train_dataloader):
     node_type = x["node_type"].to(device)      # 节点类型 [batch, nodes]
     mask = x["mask"].to(device)                # 有效掩码 [batch, timesteps, nodes]
     clusters = x["cluster"].to(device).long()  # 聚类分配 [batch, nodes]
-    clusters_mask = x["cluster_mask"].to(device).long()  # 聚类掩码 [batch, clusters]
-    
+    clusters_mask = x["cluster_mask"].to(device).long()  # 聚类掩码 [batch, clusters] 
     # 组合状态变量
     state = torch.cat([velocity, pressure], dim=-1)  # [batch, timesteps, nodes, 3]
 ```
 
+下载：[Eagle](https://datasets.liris.cnrs.fr/eagle-version1)
 
+曙光新一代机器平台数据集统一存放在：/public/onestore/onedatasets/Eagle
 
 #### DeepMind的粒子物理数据集:
 
@@ -3074,15 +2973,12 @@ DeepMind的粒子物理数据集包含基于粒子的流体飞溅和反弹模拟
 | Sand      | 2k            | 320            | 2.5ms | MPM                    |
 | Goop      | 1.9k          | 400            | 2.5ms | MPM                    |
 
-onescience通过`onescience.datapipes.gnn.lagrangian_dataset.LagrangianDataset`接口提供数据读取。需要用户在conf/config.yaml文件中设置数据的路径并且通过+experiment参数读取experiment目录下对应的数据集config.yaml文件，在主函数中，通过下述方法构造dataloader以及获取数据：
+onescience通过`onescience.datapipes.cfd.DeepMindLagrangianDatapipe`接口提供数据读取。需要用户在conf/config.yaml文件中设置数据的路径并且通过+experiment参数读取experiment目录下对应的数据集config.yaml文件，在主函数中，通过下述方法构造dataloader以及获取数据：
 
 ```
-self.dataset = instantiate(cfg.data.train)
-self.dataloader = GraphDataLoader(
-    self.dataset,
-    **cfg.train.dataloader,
-    use_ddp=self.dist.world_size > 1,
-)
+from onescience.datapipes import DeepMindLagrangianDatapipe
+self.datapipe = DeepMindLagrangianDatapipe(cfg, distributed=self.dist.distributed)
+self.dataloader = self.datapipe.train_dataloader()
 for graph in train_dataloader:
     graph = graph.to(device)
     pred_acc = model(graph.ndata["x"], graph.edata["x"], graph)
@@ -3121,22 +3017,21 @@ graph = {
 
 下载：[DeepMind的粒子物理数据集](https://sites.google.com/view/learning-to-simulate)，也可以通过Lagrangian_MGN项目中的download_dataset.sh脚本下载
 
+曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/lagrangian_mgn
+
 #### PDEBench数据集
 
 PDEBench数据集包含基于不同偏微分方程（PDE）通过数值模拟生成的基准数据，具体包括一维平流方程、一维Burgers方程、一维和二维扩散反应方程、一维扩散吸附方程、一维、二维和三维可压缩Navier-Stokes方程、二维Darcy流动方程以及二维浅水方程。该数据集旨在推动科学机器学习（Scientific ML）研究领域的发展。数据通常以HDF5格式存储，数组的维度按照约定排列为[b, t, x1, ..., xd, v]，其中b表示批量大小（即样本数量），t表示时间维度，x1到xd表示空间维度，v表示通道数（即感兴趣的变量数量）。
 
-以PDENNEval项目中的UNet模型为例，onescience通过onescience.utils.pdenneval.unet_utils.UNetDatasetSingle和UNetDatasetMult接口提供数据读取，需要在config.yaml文件中设置相关参数，在主函数中，通过下述方法构造数据集及获取数据：
+以PDENNEval项目中的UNet模型为例，onescience通过`onescience.datapipes.cfd.PDEBenchUNetDatapipe`接口提供数据读取。需要在config.yaml文件中设置相关参数，在主函数中，通过下述方法构造数据集及获取数据：
 
 ```
-train_data = UNetDatasetSingle(dataset_args["file_name"],
-                               dataset_args["saved_folder"],
-                               initial_step=args["initial_step"],
-                               reduced_resolution=dataset_args["reduced_resolution"],
-                               reduced_resolution_t=dataset_args["reduced_resolution_t"],
-                               reduced_batch=dataset_args["reduced_batch"],
-                               test_ratio=dataset_args["test_ratio"],
-                               if_test=False)
-train_loader = DataLoader(train_data, shuffle=True, **dataloader_args)  
+from onescience.datapipes import PDEBenchUNetDatapipe
+datapipe = PDEBenchUNetDatapipe(cfg, distributed=(dist.world_size > 1))
+train_loader, train_sampler = datapipe.train_dataloader()
+val_loader, val_sampler = datapipe.val_dataloader() 
+for x, y in train_loader:
+    x, y = x.to(device), y.to(device)
 ```
 
 数据接口返回的输入输出张量维度为：
@@ -3162,45 +3057,23 @@ train_loader = DataLoader(train_data, shuffle=True, **dataloader_args)
 
 下载链接： [PDEBench](https://darus.uni-stuttgart.de/dataset.xhtml?persistentId=doi:10.18419/darus-2986) 
 
+曙光新一代机器平台数据集统一存放在：/public/onestore/onedatasets/PDENNEval
+
 #### DeepMind涡激数据集
 
 DeepMind涡激数据集包括 1000 个训练样本，100 个验证样本和 100 个测试样本，使用 COMSOL 在不规则二维三角网格上模拟得到，每个样本包含 600 个时间步长，步长大小为 0.01 秒。样本中气缸的尺寸和位置各异。因样本几何体不同，每个样本拥有独特网格，网格平均含 1885 个节点。模型支持输入不同节点数和边数的异构网格。
 
-onescience通过`onescience.datapipes.gnn.vortex_shedding_dataset.VortexSheddingDataset`接口提供数据读取，需要在conf/config.yaml中配置相关参数：
-
-```
-data_dir: ./raw_dataset/cylinder_flow/cylinder_flow
-batch_size: 1
-num_training_samples: 400
-num_training_time_steps: 300
-num_dataloader_workers: 4
-```
+onescience通过`onescience.datapipes.cfd.DeepMind_CylinderFlowDatapipe`接口提供数据读取，需要在conf/mgn_cylinderflow.yaml中配置相关参数：
 
 在主函数中，通过下述方法构造dataloader及获取数据：
 
 ```
-# 实例化数据集
-dataset = VortexSheddingDataset(
-    name="vortex_shedding_train",
-    data_dir=to_absolute_path(cfg.data_dir),
-    split="train",
-    num_samples=cfg.num_training_samples,
-    num_steps=cfg.num_training_time_steps,
-)
-
-# 实例化数据加载器
-dataloader = GraphDataLoader(
-    dataset,
-    batch_size=cfg.batch_size,
-    shuffle=True,
-    drop_last=True,
-    pin_memory=True,
-    use_ddp=dist.world_size > 1,
-    num_workers=cfg.num_dataloader_workers,
-)
-
+from onescience.datapipes import DeepMind_CylinderFlowDatapipe
+datapipe = DeepMind_CylinderFlowDatapipe(params=cfg_data, distributed=(manager.world_size > 1))
+train_dataloader, train_sampler = datapipe.train_dataloader()
+val_dataloader, val_sampler = datapipe.val_dataloader()
 # 遍历数据
-for graph in dataloader:
+for graph in train_dataloader:
     graph = graph.to(device)
     # 获取节点特征和标签
     node_features = graph.ndata["x"]  # 输入特征 [batch_size, num_nodes, 6]
@@ -3222,6 +3095,8 @@ for graph in dataloader:
 
 下载：通过Vortex_shedding_mgn项目中的download_dataset.sh脚本下载
 
+曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/Vortex_shedding_mgn
+
 #### AirfRANS 数据集
 
 AirfRANS 数据集是一组针对二维翼型在亚音速飞行状态下，求解不可压缩雷诺平均Navier-Stokes方程的数值模拟数据集合。
@@ -3241,52 +3116,14 @@ AirfRANS 数据集是一组针对二维翼型在亚音速飞行状态下，求�
 - `surf`: 表面节点标记 [n_nodes]
 - `edge_index`: 图连接关系 [2, n_edges]
 
-通过 `onescience.datapipes.transolver.dataset.get_airfoildatalist` 接口提供数据读取，需要在代码中设置数据路径和任务类型，以此选择完整数据训练/稀缺数据训练/分布外雷诺数测试/分布外攻角测试。以Transolver-Airfoil-Design项目为例，在主函数中，通过下述方法构造数据集及获取数据：
+通过 `onescience.datapipes.cfd.AirfRANSDatapipe` 接口提供数据读取。以Transolver-Airfoil-Design项目为例，在主函数中，通过下述方法构造数据集及获取数据：
 
 ```
-with open(osp.join(args.data_path, 'manifest.json'), 'r') as f:
-    manifest = json.load(f)
-
-manifest_train = manifest[args.task + '_train']
-test_dataset = manifest[args.task + '_test'] if args.task != 'scarce' else manifest['full_test']
-n = int(.1 * len(manifest_train))
-train_dataset = manifest_train[:-n]
-val_dataset = manifest_train[-n:]
-
-# 数据预处理和归一化
-train_dataset, coef_norm = get_airfoildatalist(
-    train_dataset, 
-    norm=True, 
-    sample=None, 
-    data_path=args.data_path
-)
-train_dataset_sampled = []
-
-for data in train_dataset:
-    data_sampled = data.clone()
-    idx = random.sample(range(data_sampled.x.size(0)), hparams['subsampling'])
-    idx = torch.tensor(idx)
-
-    data_sampled.pos = data_sampled.pos[idx]
-    data_sampled.x = data_sampled.x[idx]
-    data_sampled.y = data_sampled.y[idx]
-    data_sampled.surf = data_sampled.surf[idx]
-
-    if name_mod != 'PointNet' and name_mod != 'MLP':
-        data_sampled.edge_index = nng.radius_graph(x=data_sampled.pos.to(device), r=hparams['r'], loop=True,
-                                                   max_num_neighbors=int(hparams['max_neighbors'])).cpu()
-
-    train_dataset_sampled.append(data_sampled)
-train_loader = DataLoader(
-    train_dataset_sampled,
-    batch_size=hparams['batch_size'],
-    sampler=None, 
-    shuffle=True,
-    drop_last=True,
-    num_workers=num_workers
-)
-
-for data in train_loader:
+from onescience.datapipes import AirfRANSDatapipe
+datapipe = AirfRANSDatapipe(params=cfg_data, distributed=(manager.world_size > 1))
+train_dataloader, train_sampler = datapipe.train_dataloader()
+val_dataloader, val_sampler = datapipe.val_dataloader()
+for data in train_dataloader:
     data = data.to(device)
     # 模型前向传播
     out = model(data)
@@ -3299,62 +3136,80 @@ for data in train_loader:
 
 下载：可以通过此[链接](https://data.isir.upmc.fr/extrality/NeurIPS_2022/Dataset.zip)直接下载（9.3GB），可以通过此通过此[链接](https://airfrans.readthedocs.io/en/latest/notes/introduction.html)查看数据集的一些描述。
 
+曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/Transolver-Airfoil-Design
+
 #### Shape-Net Car数据集
 
 该数据集生成了889个不同汽车形状的样本，用于模拟72公里/小时的行驶情况，将整个空间离散为包含32,186个网格点的非结构化网格，并记录了汽车周围的空气流动及车表面的压力。每个样本的输入网格经过预处理，结合了网格点位置、有符号距离函数和法向量。模型训练目标是预测每个点的速度和压力值，进而基于这些估计的物理场计算阻力系数。
 
-onescience通过`onescience.datapipes.transolver.load_dataset.load_train_val_fold`和`onescience.datapipes.transolver.dataset.GraphDataset`接口提供数据读取，以Transolver-Car-Design项目中，
+onescience通过`onescience.datapipes.cfd.ShapeNetCarDatapipe`接口提供数据读取，以Transolver-Car-Design项目中为例，通过`conf/transolver_car.yaml`文件配置参数
 
 ```
-train_data, val_data, coef_norm = load_train_val_fold(
-    args, preprocessed=args.preprocessed, dist=dist
-)
-train_ds = GraphDataset(train_data, use_cfd_mesh=args.cfd_mesh, r=args.r)
-val_ds = GraphDataset(val_data, use_cfd_mesh=args.cfd_mesh, r=args.r)
-
-train_loader = DataLoader(
-    train_dataset,
-    batch_size=hparams["batch_size"],
-    sampler=train_sampler,
-    shuffle=shuffle_flag,
-    drop_last=True,
-    num_workers=num_workers,
-)
-for cfd_data, geom in train_loader:
-    cfd_data = cfd_data.to(device)
-    geom = geom.to(device)
-    out = model((cfd_data, geom))
-    targets = cfd_data.y
+from onescience.datapipes import ShapeNetCarDatapipe
+datapipe = ShapeNetCarDatapipe(params=cfg_data, distributed=(manager.world_size > 1)) 
+train_dataloader, train_sampler = datapipe.train_dataloader()
+val_dataloader, val_sampler = datapipe.val_dataloader()
+for data in train_dataloader:
+    data = data.to(device)
+    out = model(data) 
 ```
 
-其中，GraphDataset构造参数包含3个：(data, use_cfd_mesh=False, r=0.2)，data为加载的CFD数据，use_cfd_mesh为是否使用CFD网格信息，r为图神经网络邻域范围的半径参数；
+`train_dataloader` 和 `val_dataloader` 产生的每一个 batch (`data`) 都是一个 **PyG Batch** 对象。它包含以下关键属性，用于描述汽车外流场的几何结构和物理场信息。
 
-`cfd_data`是一个PyTorch Geometric的`Data`对象，包含以下关键属性：
+1. `data.pos` (节点坐标)
 
-```
-cfd_data.x          # 节点特征 [num_nodes, feature_dim]
-cfd_data.edge_index # 边连接关系 [2, num_edges]  
-cfd_data.y          # 目标物理场 [num_nodes, 4] - 速度场(3维) + 压力场(1维)
-cfd_data.surf       # 表面节点索引 [num_surface_nodes] - 用于计算表面压力损失
-cfd_data.pos        # 节点坐标 [num_nodes, 3] - 空间位置(x,y,z)
-```
+- 含义: 描述所有节点的空间几何位置。
+- 形状: `(N_nodes, 3)`
+  - `N_nodes`: 当前 Batch 中所有节点的总数量。
+  - `3`: (x, y, z) 坐标。
+- 单位: 通常已经过归一化或处于无量纲空间（取决于原始 VTK 数据）。
 
-具体维度说明：
+2. `data.x` (输入特征)
 
-- 节点特征维度：7维（空间坐标 + 法向量 + 边界类型）
-- 物理场输出维度：4维（3维速度场 + 1维压力场）
-- 表面节点：汽车几何表面的网格点，用于专门计算压力相关损失
+这是模型的输入特征张量，包含了几何信息和物理场的初始状态/边界条件。
 
-geom包含汽车几何的补充信息，具体可能包括：
+- 形状: `(N_nodes, 7)`
+- 特征组成 (共 7 维):
+  1. 位置 ($x, y, z$): 前 3 维。节点的空间坐标（与 `data.pos` 相同，但参与特征计算）。
+  2. 符号距离函数 ($SDF$): 第 4 维。节点到汽车表面的最近距离（带符号，负值通常表示在物体内部，正值表示在流体域）。
+  3. 法向量 ($n_x, n_y, n_z$): 后 3 维。对于表面节点，这是其表面法线；对于流体域内部节点，通常通过最近邻插值得到。
 
-```
-geom.vertices      # 几何顶点坐标
-geom.faces         # 几何面片连接关系  
-geom.normals       # 表面法向量
-geom.boundary_mask # 边界条件标识
-```
+3. `data.y` (预测目标/标签)
+
+这是模型训练的监督信号（Ground Truth），即流体求解器（CFD）计算出的真实物理场。
+
+- 形状: `(N_nodes, 4)`
+- 特征组成 (共 4 维):
+  1. 速度场 ($v_x, v_y, v_z$): 前 3 维。流体在三个方向上的速度分量。
+  2. 压力场 ($p$): 第 4 维。流体的压力标量值
+
+4. `data.surf` (表面掩码)
+
+- 含义: 一个布尔掩码，用于指示哪些节点属于汽车表面（Boundary），哪些属于流体域内部（Volume）。
+- 形状: `(N_nodes,)` (1D Boolean Tensor)
+- 用途:
+  - `True`: 节点位于汽车表面。
+  - `False`: 节点位于外部流场。
+  - 在计算损失函数时，通常会根据此掩码分别计算表面损失（如压力）和体积损失（如速度）。
+
+5. `data.edge_index` (图结构/边索引)
+
+- 含义: 定义了节点之间的连接关系，用于图神经网络（GNN）的消息传递。
+- 形状: `(2, N_edges)`
+  - `N_edges`: 当前 Batch 中所有边的总数量。
+- 来源:
+  - 如果 `cfd_mesh=True`: 使用原始 CFD 网格的拓扑结构。
+  - 如果 `cfd_mesh=False`: 通过 `radius_graph` 动态构建，连接空间距离小于半径 `r` 的邻居节点。
+
+6. `data.batch` (批次索引)
+
+- 含义: PyG 自动生成的索引向量，用于标记每个节点属于 Batch 中的哪一个样本（Graph ID）。
+- 形状: `(N_nodes,)`
+- 用途: 用于在全局池化（Global Pooling）操作中区分不同的图
 
 下载：原始数据可以此处[[下载]](http://www.nobuyuki-umetani.com/publication/mlcfd_data.zip)，由[Nobuyuki Umetani](https://dl.acm.org/doi/abs/10.1145/3197517.3201325)提供。
+
+曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/Transolver-Car-Design
 
 ## 材料化学
 
