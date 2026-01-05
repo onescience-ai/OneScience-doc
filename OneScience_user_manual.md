@@ -75,7 +75,7 @@ DCU平台：
    ```
    pip install https://download.sourcefind.cn:65024/directlink/4/pytorch/DAS1.7/torch-2.5.1+das.opt1.dtk25042-cp310-cp310-manylinux_2_28_x86_64.whl
    pip install https://download.sourcefind.cn:65024/directlink/4/vision/DAS1.7/torchvision-0.20.1+das.opt1.dtk25042-cp310-cp310-manylinux_2_28_x86_64.whl
-   pip install https://download.sourcefind.cn:65024/directlink/4/apex/DAS1.7/apex-1.5.0+das.opt1.dtk25042-cp310-cp310-manylinux_2_28_x86_64.whl
+   pip install  https://download.sourcefind.cn:65024/directlink/4/apex/DAS1.6/apex-1.4.0+das.opt1.dtk25041-cp310-cp310-manylinux_2_28_x86_64.whl
    pip install https://download.sourcefind.cn:65024/directlink/4/onnxruntime/DAS1.7/onnxruntime-1.19.2+das.opt1.dtk25042-cp310-cp310-manylinux_2_28_x86_64.whl
    pip install https://download.sourcefind.cn:65024/directlink/4/dgl/DAS1.7/dgl-2.2.1+das.opt1.dtk25042-cp310-cp310-manylinux_2_28_x86_64.whl
    pip install https://download.sourcefind.cn:65024/directlink/4/jax/DAS1.7/jax-0.4.34+das.opt1.dtk25042-py3-none-any.whl
