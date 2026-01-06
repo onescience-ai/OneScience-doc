@@ -1401,7 +1401,7 @@ CFD_Benchmark 项目（包括代码和模型参数）在[Apache 2.0](https://git
 
 **单GPU训练**
 
-详细的训练参数可以参考`conf/deeocfd.yaml`文件中的参数注释
+详细的训练参数可以参考`conf/deepcfd.yaml`文件中的参数注释
 
 ```bash
 python train.py
@@ -1483,22 +1483,10 @@ sh download_dataset.sh cylinder_flow
 
 **训练** 
 
-需要额外安装dgl依赖包，请执行以下命令：
-
-```shell
-pip install http://112.11.119.99:18000/debug/dgl/dtk25.04-rc5/dgl-2.2.1%2Bdas.opt1.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl
-```
-
-非DCU环境请执行以下命令安装dgl依赖包
-
-```shell
-pip install dgl
-```
-
 此示例要求tensorflow库加载.tfrecord中的数据格式。安装时使用
 
 ```shell
-pip install tensorflow
+pip install tensorflow==2.18.0
 ```
 
 **单卡训练**
@@ -1597,7 +1585,7 @@ bash download_dataset.sh Water ./data/
 
 其中，`Water`为数据集名称，  `./data/`为数据存储的目录
 
-曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/lagrangian_mgn
+曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/Lagrangian_MGN
 
 **训练** 
 
@@ -1723,11 +1711,7 @@ Transolver是一种基于物理感知令牌的Transformer PDE求解器，通过�
 
 **训练** 
 
-1. 需要额外安装torch_cluster依赖包，请执行以下命令：
-
-```shell
-pip install http://112.11.119.99:18000/debug/fastpt/das1.5/torch_cluster-1.6.3-cp310-cp310-manylinux_2_28_x86_64.whl
-```
+1. DCU需要额外安装torch_cluster依赖包，可以参考 [跳转到自定义安装与配置](#自定义安装与配置)
 
 2. 非DCU环境请执行以下命令安装torch_cluster依赖包
 
@@ -1741,7 +1725,7 @@ pip install torch_cluster
 python train.py
 ```
 
-详细的训练参数可以参考conf/transolver_car.yaml文件中的参数注释
+详细的训练参数可以参考conf/transolver_car.yaml文件中的参数注释，需要修改数据的路径
 
 **多卡训练**
 
@@ -1809,11 +1793,12 @@ Transolver是一种基于物理感知令牌的Transformer PDE求解器，通过�
 
 **训练** 
 
-需要额外安装torch_cluster依赖包，请执行以下命令：
+1. DCU需要额外安装torch_cluster依赖包，可以参考 [跳转到自定义安装与配置](#自定义安装与配置)
 
-```
-pip install http://112.11.119.99:18000/debug/fastpt/das1.5/torch_cluster-1.6.3-cp310-cp310-manylinux_2_28_x86_64.whl
-pip install seaborn
+2. 非DCU环境请执行以下命令安装torch_cluster依赖包
+
+```shell
+pip install torch_cluster
 ```
 
 **单卡训练**
@@ -5186,4 +5171,8 @@ cls_ins.apply(model)
 
 
 ## AI原生框架
+
+
+
+
 
