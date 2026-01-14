@@ -54,17 +54,21 @@ OneScience应用官方发布店铺：[OneScience科学智能服务](https://www.
 
 ## 1. 依赖安装
 
-python版本：python≥3.10（尽量使用python3.10,目前测试基于python3.10）
+python版本：
+- 气象海洋：测试基于python3.10;
+- 生物信息：测试基于Python3.11;
+- 材料化学：测试基于Python3.10;
+- 流体力学：测试基于Python3.10;
 
-**注意：因各个领域的Python版本不同，需按照领域进行环境安装及测试**
+**注意：可能因各个工程的Python版本不同，需按照工程具体需求进行环境安装及测试**
 
 DCU平台： 
 
 1. 配置DTK环境：
 
-   在光合社区下载，下载地址： https://download.sourcefind.cn:65024/1/main/DTK-25.04.3 （需要在运行代码前手动加载DTK环境: `soruce {dtk目录}/env.sh`）
+   在光合社区下载，下载地址： https://download.sourcefind.cn:65024/1/main/DTK-25.04.3
   
-   在超算集群使用可通过module av查看提供的DTK环境并加载，例如新一代机器集群内可通过`module load sghpc-mpi-gcc`直接加载DTK环境
+   需要在运行代码前手动加载DTK环境，在超算集群使用可通过module av查看提供的DTK环境并加载，例如新一代机器集群内可通过` module load sghpc-mpi-gcc/25.8`直接加载25.04.3版本DTK环境（`其他DTK版本可以询问相关专业人员`）
    
 2. DAS软件包安装：在DCU上使用时，下述python包需要使用pip从光合社区下载安装
    
@@ -75,7 +79,7 @@ DCU平台：
    ```
    pip install https://download.sourcefind.cn:65024/directlink/4/pytorch/DAS1.7/torch-2.5.1+das.opt1.dtk25042-cp310-cp310-manylinux_2_28_x86_64.whl
    pip install https://download.sourcefind.cn:65024/directlink/4/vision/DAS1.7/torchvision-0.20.1+das.opt1.dtk25042-cp310-cp310-manylinux_2_28_x86_64.whl
-   pip install  https://download.sourcefind.cn:65024/directlink/4/apex/DAS1.6/apex-1.4.0+das.opt1.dtk25041-cp310-cp310-manylinux_2_28_x86_64.whl
+   pip install https://download.sourcefind.cn:65024/directlink/4/apex/DAS1.6/apex-1.4.0+das.opt1.dtk25041-cp310-cp310-manylinux_2_28_x86_64.whl
    pip install https://download.sourcefind.cn:65024/directlink/4/onnxruntime/DAS1.7/onnxruntime-1.19.2+das.opt1.dtk25042-cp310-cp310-manylinux_2_28_x86_64.whl
    pip install https://download.sourcefind.cn:65024/directlink/4/dgl/DAS1.7/dgl-2.2.1+das.opt1.dtk25042-cp310-cp310-manylinux_2_28_x86_64.whl
    pip install https://download.sourcefind.cn:65024/directlink/4/jax/DAS1.7/jax-0.4.34+das.opt1.dtk25042-py3-none-any.whl
@@ -109,7 +113,7 @@ DCU平台：
 
 
 ## 2. 安装OneScience
-#### 1. 从pypi或其它公共源安装(暂未推送，建议通过2.源码安装)
+#### 1. 从pypi或其它公共源安装(建议通过2.源码安装)
 
 ```shell
 pip install onescience
@@ -1493,10 +1497,17 @@ source ../../../env.sh
 
 **训练** 
 
+<<<<<<< HEAD
 此示例要求tensorflow库加载.tfrecord中的数据格式。如果未安装tensorflow，请使用
 
 ```shell
 pip install "tensorflow==2.20.0"
+=======
+此示例要求tensorflow库加载.tfrecord中的数据格式。安装时使用
+
+```shell
+pip install tensorflow==2.18.0
+>>>>>>> 0894436f8ae443286242a10eedc4fe732d03b43f
 ```
 
 **单卡训练**
@@ -1595,11 +1606,15 @@ bash download_dataset.sh Water ./data/
 
 其中，`Water`为数据集名称，  `./data/`为数据存储的目录
 
+<<<<<<< HEAD
 曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/Lagrangian_MGN，使用前需要
 
 ```bash
 source ../../../env.sh
 ```
+=======
+曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/Lagrangian_MGN
+>>>>>>> 0894436f8ae443286242a10eedc4fe732d03b43f
 
 **训练** 
 
