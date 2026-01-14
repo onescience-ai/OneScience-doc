@@ -1387,7 +1387,13 @@ CFD_Benchmark 项目（包括代码和模型参数）在[Apache 2.0](https://git
 
 该数据集中的数据使用 OpenFOAM 求得。数据集有两个文件 dataX 和 dataY。dataX 包含 981 个通道流样本几何形状的输入信息，dataY 包含对应的 OpenFOAM 求解结果。dataX 和 dataY 都具有相同的维度（Ns，Nc，Nx，Ny），其中第一轴是样本数（Ns），第二轴是通道数（Nc），第三和第四轴分别是 x 和 y 中的元素数量（Nx 和 Ny）。在输入数据 dataX 中，第一通道是计算域中障碍物的SDF（Signed distance function），第二通道是流动区域的标签，第三通道是计算域边界的 SDF。在输出数据 dataY 中，第一个通道是水平速度分量（Ux），第二个通道是垂直速度分量（Uy），第三个通道是流体压强（p）。
 
-曙光新一代机器平台数据集统一存放在：/public/onestore/onedatasets/DeepCFD
+曙光新一代机器平台数据集统一存放在：/public/onestore/onedatasets/DeepCFD，使用前需要
+
+```bash
+source ../../../env.sh
+```
+
+
 
 <p align="center">
 <img src="./image/DeepCFD_DataStruct.png" height = "400" alt="" align=center />
@@ -1479,14 +1485,18 @@ cd raw_dataset
 sh download_dataset.sh cylinder_flow
 ```
 
-曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/vortex_shedding_mgn
+曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/vortex_shedding_mgn，使用前需要
+
+```bash
+source ../../../env.sh
+```
 
 **训练** 
 
-此示例要求tensorflow库加载.tfrecord中的数据格式。安装时使用
+此示例要求tensorflow库加载.tfrecord中的数据格式。如果未安装tensorflow，请使用
 
 ```shell
-pip install tensorflow==2.18.0
+pip install "tensorflow==2.20.0"
 ```
 
 **单卡训练**
@@ -1585,26 +1595,18 @@ bash download_dataset.sh Water ./data/
 
 其中，`Water`为数据集名称，  `./data/`为数据存储的目录
 
-曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/Lagrangian_MGN
+曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/Lagrangian_MGN，使用前需要
+
+```bash
+source ../../../env.sh
+```
 
 **训练** 
-
-需要额外安装dgl依赖包，请执行以下命令：
-
-```shell
-pip install http://112.11.119.99:18000/debug/dgl/dtk25.04-rc5/dgl-2.2.1%2Bdas.opt1.dtk2504-cp310-cp310-manylinux_2_28_x86_64.whl
-```
-
-非DCU环境请执行以下命令安装dgl依赖包
-
-```shell
-pip install dgl
-```
 
 此示例需要使用`tensorflow`库加载`.tfrecord`格式的数据集，所以需要下载额外的tensorflow库
 
 ```shell
-pip install "tensorflow<=2.17.1"
+pip install "tensorflow==2.20.0"
 ```
 
 此示例使用[Hydra](https://hydra.cc/docs/intro/)用于[实验](https://hydra.cc/docs/patterns/configuring_experiments/)配置。Hydra提供了一种方便的方法来修改几乎任何实验参数，例如数据集设置、模型配置和优化器选项，通过命令行或配置文件。
@@ -1707,7 +1709,11 @@ Transolver是一种基于物理感知令牌的Transformer PDE求解器，通过�
 
 原始数据可以此处[[下载]](http://www.nobuyuki-umetani.com/publication/mlcfd_data.zip)，由[Nobuyuki Umetani](https://dl.acm.org/doi/abs/10.1145/3197517.3201325)提供。
 
-曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/Transolver-Car-Design
+曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/Transolver-Car-Design，使用前需要
+
+```bash
+source ../../../env.sh
+```
 
 **训练** 
 
@@ -1789,7 +1795,11 @@ Transolver是一种基于物理感知令牌的Transformer PDE求解器，通过�
 
 实验数据由[AirfRANS](https://github.com/Extrality/AirfRANS)提供。您可以通过此[链接](https://data.isir.upmc.fr/extrality/NeurIPS_2022/Dataset.zip)直接下载（9.3GB），可以通过此通过此[链接](https://airfrans.readthedocs.io/en/latest/notes/introduction.html)查看数据集的一些描述。
 
-曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/Transolver-Airfoil-Design
+曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/Transolver-Airfoil-Design，使用前需要
+
+```bash
+source ../../../env.sh
+```
 
 **训练** 
 
@@ -1864,7 +1874,11 @@ Eagle数据集中模拟了一架二维无人机在具有不同地面轮廓的二
 
 你可以从[此链接](https://datasets.liris.cnrs.fr/eagle-version1)下载数据集。
 
-曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/Eagle
+曙光新一代机器平台数据集统一存放在 = /public/onestore/onedatasets/Eagle，使用前需要
+
+```bash
+source ../../../env.sh
+```
 
 模拟数据存储在单个numpy文件(.npz)中，包含二维节点位置、类型、速度和压力信息。边信息存储在另一个文件(`triangles.npy`)中，为三角形顶点三元组。以下为各文件对应的SHA256校验和：
 
@@ -2032,7 +2046,11 @@ CFDBench 是一个用于评估在具有各种边界条件、物理特性和域�
 - [HuggingFace](https://huggingface.co/datasets/chen-yingfa/CFDBench-raw)
 - [Baidu Drive (百度网盘)](https://pan.baidu.com/s/1p0q60cv2hFZ7UcIf3XKSaw?pwd=cfd4) (提取码: cfd4)
 
-曙光新一代机器平台数据集统一存放在：/public/onestore/onedatasets/CFDBench
+曙光新一代机器平台数据集统一存放在：/public/onestore/onedatasets/CFDBench，使用前需要
+
+```bash
+source ../../../env.sh
+```
 
 将下载的数据移动到`data`目录中，如下所示
 
@@ -2142,7 +2160,11 @@ run_beno.ipynb
 README.md
 ```
 
-曙光新一代机器平台数据集统一存放在：/public/onestore/onedatasets/BENO
+曙光新一代机器平台数据集统一存放在：/public/onestore/onedatasets/BENO，使用前需要
+
+```bash
+source ../../../env.sh
+```
 
 **训练** 
 
@@ -2200,7 +2222,11 @@ PDENNEval 对 8 种用于偏微分方程（PDE）的神经网络（NN）方法�
 
 我们评估中使用的数据来自两个来源： [PDEBench](https://darus.uni-stuttgart.de/dataset.xhtml?persistentId=doi:10.18419/darus-2986) 和自生成的数据。
 
-曙光新一代机器平台数据集统一存放在：/public/onestore/onedatasets/PDENNEval
+曙光新一代机器平台数据集统一存放在：/public/onestore/onedatasets/PDENNEval，使用前需要
+
+```bash
+source ../../../env.sh
+```
 
 PDEBench 提供了涵盖广泛偏微分方程（PDE）的大规模数据集。可以从 [DaRUS 数据库](https://darus.uni-stuttgart.de/dataset.xhtml?persistentId=doi:10.18419/darus-2986) 下载这些数据集。我们工作中使用的数据文件如下：
 
