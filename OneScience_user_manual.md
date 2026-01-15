@@ -992,6 +992,7 @@ Evo2 是一款面向基因组的基础模型，基于 **StripedHyena 2** 架构�
 conda create -n your-name python=3.11 -y
 pip install packages of constraints.txt  # 安装dcu适配库
 pip install -c constraints.txt .[bio]
+pip install ~/packages/causal_conv1d-1.5.2-cp311-cp311-linux_x86_64.whl # (508为例)
 ```
 
 **数据集准备**
