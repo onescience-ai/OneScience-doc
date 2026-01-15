@@ -2620,7 +2620,7 @@ MACE模型相关文件夹解释（若没有相关文件夹需要自行建立）
 sbatch slurm_one_node_multi_device.sh
 ```
 
-​       2.**多节点多卡**：根据需求修改slrum_multi_node_multi_device.sh，脚本中的资源参数，配置文件中也可以修改要微调的模型检查点路径。
+​       2.**多节点多卡**：根据需求修改slurm_multi_node_multi_device.sh，脚本中的资源参数，配置文件中也可以修改要微调的模型检查点路径。
 
 ```bash
 sbatch slurm_multi_node_multi_device.sh
