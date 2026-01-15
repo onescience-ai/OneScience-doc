@@ -132,7 +132,11 @@ pip install onescience
   ```shell
   pip install -c constraints.txt .[cfd]
   ```
+* 材料化学领域
 
+  ```shell
+  pip install -c constraints.txt .[chem]
+  ```
  * Earth领域 
 
    ```shell
@@ -2490,7 +2494,7 @@ python Inference.py
 
 
 
-## 材料化学（AI for Chemistry)
+## 材料化学（AI for Chemistry）
 
 #### MACE
 
@@ -2511,17 +2515,17 @@ MACE采用图神经网络（GNN）作为基础架构，通过以下几个关键�
 
 **数据集准备**
 
-测试训练数据集可以从/work/share/ac8hkycjba/osdatasets/MACE下载。
+测试训练数据集可以从/public/onestore/onedatasets/MaterialsChemistry/solvent下载。
 
 用户可自备数据集进行训练，也可从超算互联网中在商城中搜索MPtrj数据集进行下载和使用。
 
-MACE模型相关文件夹解释（若没有相关文件夹需要自行建立)
+MACE模型相关文件夹解释（若没有相关文件夹需要自行建立）
 
 - data：下载的数据集文件夹
 
 - checkpoints ：中间快照（epoch 粒度，方便恢复训练）。
 
-- MACE_models ： 最终模型 & 评估结果（成品模型、编译版、评估 extxyz）。也可存放预训练模型可以 从/work/share/ac8hkycjba/osmodels/mace 下载。
+- MACE_models ： 最终模型 & 评估结果（成品模型、编译版、评估 extxyz）。也可存放预训练模型，可以从/public/onestore/onemodels/mace 下载。
 
 - results ：训练日志 & 指标记录（loss、mae、rmse、绘图）。
 
@@ -2537,7 +2541,7 @@ MACE模型相关文件夹解释（若没有相关文件夹需要自行建立)
 
    **直接在计算节点** 
 
-   指定 训练目录、验证目录、输出目录、任务类型、监督类型以及 基础模型 checkpoint：（举例）
+   指定 训练目录、验证目录、输出目录、任务类型以及监督类型：（举例）
 
 ```bash
      #单节点单卡
@@ -2647,16 +2651,16 @@ MACE模型相关文件夹解释（若没有相关文件夹需要自行建立)
 
   **在登录节点提交作业：**
 
-   1.**单节点多卡**：根据需求修改train_one_node_multi_device.sh，脚本中的资源参数，配置文件中也可以修改要微调的模型检查点路径。
+   1.**单节点多卡**：根据需求修改slurm_one_node_multi_device.sh，脚本中的资源参数，配置文件中也可以修改要微调的模型检查点路径。
 
 ```bash
-sbatch train_one_node_multi_device.sh
+sbatch slurm_one_node_multi_device.sh
 ```
 
-​       2.**多节点多卡**：根据需求修改finetune_multi_node_multi_device.sh，脚本中的资源参数，配置文件中也可以修改要微调的模型检查点路径。
+​       2.**多节点多卡**：根据需求修改slurm_multi_node_multi_device.sh，脚本中的资源参数，配置文件中也可以修改要微调的模型检查点路径。
 
 ```bash
-sbatch train_multi_node_multi_device.sh
+sbatch slurm_multi_node_multi_device.sh
 ```
 
 **评估和推理**
@@ -2687,7 +2691,7 @@ python eval_configs.py \
 
 **许可证**
 
-MACE项目包括（代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
+MACE项目包括（代码和模型参数）在[Apache 2.0](https://github.com/ACEsuit/mace/blob/main/LICENSE.md)许可下提供，可免费用于学术研究和商业用途。
 
 #### UMA
 
@@ -2715,7 +2719,7 @@ UMA模型相关文件夹解释（若没有相关文件夹需自行建立）
 
 - configs：基础的配置yaml模板，这些文件会被其他脚本用到，会将其中的一些空着的内容进行填充。
 
-- dataset：下载的数据集文件夹
+- dataset：下载的数据集文件夹,可从/public/onestore/onedatasets/MaterialsChemistry/oc20下载，也可自行准备。
 
 - inference：推理的脚本
 
@@ -2832,7 +2836,7 @@ python ./scripts/convert model.py ./checkpoint/uma-s-1p1.pt --out ./checkpoint/u
 
 **许可证**
 
-UMA项目包括（代码和模型参数）在[Apache 2.0](https://github.com/bytedance/Protenix/blob/main/LICENSE)许可下提供，可免费用于学术研究和商业用途。
+UMA项目包括（代码和模型参数）在[Apache 2.0](https://github.com/facebookresearch/fairchem/blob/main/LICENSE.md)许可下提供，可免费用于学术研究和商业用途。
 
 
 # 多学科数据集支持
