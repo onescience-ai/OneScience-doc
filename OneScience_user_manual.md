@@ -141,6 +141,11 @@ pip install onescience
 
    ```shell
    pip install .
+
+* 材料化学领域 
+
+   ```shell
+   pip install -c constraints.txt .[chem]
    ```
 
 #### 2. 源码安装
@@ -166,7 +171,18 @@ pip install -c constraints.txt .
 
     # Earth领域 
     pip install .
+    
+    # 材料化学领域 
+    pip install -c constraints.txt .[chem]
 ```
+#### 3. 环境变量生效
+
+**生效数据、模型环境变量：source env.sh**
+
+508为例：
+    
+    数据变量及地址：ONESCIENCE_DATASETS_DIR="/public/onestore/onedatasets"
+    模型变量及地址：ONESCIENCE_MODELS_DIR="/public/onestore/onemodels"
 
 # 快速开始
 
