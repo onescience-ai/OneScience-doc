@@ -140,7 +140,7 @@ pip install onescience
  * Earth领域 
 
    ```shell
-   pip install .
+   pip install -e .
 
 * 材料化学领域 
 
@@ -170,7 +170,7 @@ pip install -c constraints.txt .
     pip install -c constraints.txt .[cfd]
 
     # Earth领域 
-    pip install .
+    pip install -e .
     
     # 材料化学领域 
     pip install -c constraints.txt .[chem]
