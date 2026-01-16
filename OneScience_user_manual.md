@@ -68,9 +68,13 @@ DCU平台：
 
    在光合社区下载，下载地址： https://download.sourcefind.cn:65024/1/main/DTK-25.04.3
   
-   需要在运行代码前手动加载DTK环境，在超算集群使用可通过module av查看提供的DTK环境并加载，例如新一代机器集群内可通过` module load sghpc-mpi-gcc/25.8`直接加载25.04.3版本DTK环境（`其他DTK版本可以询问相关专业人员`）
+   需要在运行代码前手动加载DTK环境，在超算集群使用可通过module av查看提供的DTK环境并加载，例如新一代机器集群内可通过` module load sghpc-mpi-gcc/25.8`直接加载25.04.3版本DTK环境（`其他DTK版本可以询问相关专业人员`）；
    
-2. DAS软件包安装：在DCU上使用时，下述python包需要使用pip从光合社区下载安装
+   部分模型需要加载cuda环境，可以使用：`source $ROCM_PATH/cuda/env.sh`进行加载；
+   
+2. DAS软件包安装：
+    
+    在DCU上使用时，下述python包需要使用pip从光合社区下载安装
    
     **注意：DAS包和DTK版本必须对应，下面以DTK 25.04.3为例展示对应的DAS1.7版本安装方法**
 
