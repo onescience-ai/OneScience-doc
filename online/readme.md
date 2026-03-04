@@ -32,7 +32,6 @@ pip install sphinx sphinx-rtd-theme
 
 ### 2. 生成文档
 
-**Linux/Mac:**
 ```bash
 cd docs
 make html
@@ -148,7 +147,8 @@ html_theme = 'sphinx_rtd_theme'
 cd docs
 sphinx-apidoc -o source ../src
 ```
-如有多层的文件，可以按如下案例设计：
+
+### 如有多层的文件，可以按如下案例设计：
 
 ```bash
 ExamplesProject/
@@ -172,34 +172,18 @@ ExamplesProject/
 │       └── graphql.py
 └── docs/
 
-
 cd docs
 sphinx-apidoc -f -e -M -o source/ ../src/
+```
 
-**新增参数说明**：
+**新增参数说明**
 - `-e` : **每个模块单独一个文件**（重要！）
 - `-M` : **将模块文档放在模块同名目录中**
 
-### 生成的文件结构
-docs/source/
-├── index.rst
-├── modules.rst              # 总索引
-├── core.rst                 # core 包索引
-├── core.calculator.rst      # calculator 模块
-├── core.parser.rst          # parser 模块
-├── utils.rst                # utils 包索引
-├── utils.string_utils.rst   # string_utils 模块
-├── utils.file_utils.rst     # file_utils 模块
-├── models.rst
-├── models.user.rst
-├── models.config.rst
-├── api.rst
-├── api.rest.rst
-└── api.graphql.rst
-```
 
 ## 参考资源
 
 - [Sphinx 官方文档](https://www.sphinx-doc.org/)
 - [reStructuredText](https://www.sphinx-doc.org/en/master/usage/restructuredtext/basics.html)
 - [autodoc 扩展](https://www.sphinx-doc.org/en/master/usage/extensions/autodoc.html)
+

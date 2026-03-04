@@ -1,7 +1,7 @@
 # 安装手册
 
 ```{toctree}
-:maxdepth: 4
+:maxdepth: 5
 :caption: 安装手册
 
 install_DCU
