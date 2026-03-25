@@ -17,17 +17,17 @@
 
 OneScience是基于先进的深度学习框架打造的科学计算工具包，旨在通过一系列高度集成的组件加速科学研究和技术开发进程。该工具包包括前沿的数据集、基础模型、预训练模型以及前后处理工具，支持地球科学（气象、海洋）、生命信息（蛋白质、基因）、计算流体、工业仿真以及材料化学等多个领域的研究。
 
-### 项目地址
+## 项目地址
 
 github开源地址：
 
-https://github.com/hpccube/OneScience
+https://github.com/onescience-ai
 
 gitee开源地址：
 
-https://gitee.com/hpccube/onescience
+https://gitee.com/onescience-ai
 
-### 项目架构
+## 项目架构
 
 ![OneScience项目架构图](./image/arch1.png)
 
@@ -54,139 +54,101 @@ OneScience应用官方发布店铺：[OneScience科学智能服务](https://www.
 
 ## 1. 依赖安装
 
-python版本：
-- 气象海洋：测试基于python3.10;
-- 生物信息：测试基于Python3.11;
-- 材料化学：测试基于Python3.10;
-- 流体力学：测试基于Python3.10;
-
-**注意：可能因各个工程的Python版本不同，需按照工程具体需求进行环境安装及测试**
+python版本：3.11;
 
 DCU平台： 
 
 1. 配置DTK环境：
 
    在光合社区下载，下载地址： https://download.sourcefind.cn:65024/1/main/DTK-25.04.3
-  
-   需要在运行代码前手动加载DTK环境，在超算集群使用可通过module av查看提供的DTK环境并加载，例如新一代机器集群内可通过` module load sghpc-mpi-gcc/25.8`直接加载25.04.3版本DTK环境（`其他DTK版本可以询问相关专业人员`）；
-   
-   部分模型需要加载cuda环境，可以使用：`source $ROCM_PATH/cuda/env.sh`进行加载；
-   
-2. DAS软件包安装：
-    
-    在DCU上使用时，下述python包需要使用pip从光合社区下载安装
-   
-    **注意：DAS包和DTK版本必须对应，下面以DTK 25.04.3为例展示对应的DAS1.7版本安装方法**
 
-   python 3.10版本DAS包：
-   
-   ```
-   pip install https://download.sourcefind.cn:65024/directlink/4/pytorch/DAS1.7/torch-2.5.1+das.opt1.dtk25042-cp310-cp310-manylinux_2_28_x86_64.whl
-   pip install https://download.sourcefind.cn:65024/directlink/4/vision/DAS1.7/torchvision-0.20.1+das.opt1.dtk25042-cp310-cp310-manylinux_2_28_x86_64.whl
-   pip install https://download.sourcefind.cn:65024/directlink/4/apex/DAS1.6/apex-1.4.0+das.opt1.dtk25041-cp310-cp310-manylinux_2_28_x86_64.whl
-   pip install https://download.sourcefind.cn:65024/directlink/4/onnxruntime/DAS1.7/onnxruntime-1.19.2+das.opt1.dtk25042-cp310-cp310-manylinux_2_28_x86_64.whl
-   pip install https://download.sourcefind.cn:65024/directlink/4/dgl/DAS1.7/dgl-2.2.1+das.opt1.dtk25042-cp310-cp310-manylinux_2_28_x86_64.whl
-   pip install https://download.sourcefind.cn:65024/directlink/4/jax/DAS1.7/jax-0.4.34+das.opt1.dtk25042-py3-none-any.whl
-   pip install https://download.sourcefind.cn:65024/directlink/4/jax/DAS1.7/jax_rocm60_pjrt-0.4.34+das.opt1.dtk25042-py3-none-manylinux2014_x86_64.whl
-   pip install https://download.sourcefind.cn:65024/directlink/4/jax/DAS1.7/jax_rocm60_plugin-0.4.34+das.opt1.dtk25042-cp310-cp310-manylinux2014_x86_64.whl
-   pip install https://download.sourcefind.cn:65024/directlink/4/jax/DAS1.7/jaxlib-0.4.34+das.opt1.dtk25042-cp310-cp310-manylinux2014_x86_64.whl
-   pip install https://download.sourcefind.cn:65024/directlink/4/jax_triton/DAS1.7/jax_triton-0.2.0+das.opt1.dtk25042-py3-none-any.whl
-   pip install https://download.sourcefind.cn:65024/directlink/4/triton/DAS1.7/triton-3.1.0+das.opt1.dtk25042-cp310-cp310-manylinux_2_28_x86_64.whl
-   ```
-   
-   python 3.11版本DAS包：
-   
+   需要在运行代码前手动加载DTK环境，在超算集群使用可通过module av查看提供的DTK环境并加载，例如SCNET核心一区集群内可通过` module load sghpc-mpi-gcc/26.3`直接加载25.04.3版本DTK环境（`其他DTK版本可以询问相关专业人员`）；
+
+   部分模型需要加载cuda环境，可以使用：`source $ROCM_PATH/cuda/env.sh`进行加载；
+
+2. 创建conda环境（请注意创建python3.11版本环境）
+
+   SCNET核心一区conda使用方法：
+
+```
+module load sghpcdas/25.6 
+conda init bash
+source ~/.bashrc
+```
+
+1. DAS软件包安装：
+
+   在DCU上使用时，需要安装DAS包。
+
    ```shell
-    pip install https://download.sourcefind.cn:65024/directlink/4/pytorch/DAS1.7/torch-2.5.1+das.opt1.dtk25042-cp311-cp311-manylinux_2_28_x86_64.whl
-    pip install https://download.sourcefind.cn:65024/directlink/4/vision/DAS1.7/torchvision-0.22.0+das.opt1.dtk25042-cp311-cp311-manylinux_2_28_x86_64.whl
-    pip install https://download.sourcefind.cn:65024/directlink/4/apex/DAS1.7/apex-1.5.0+das.opt1.dtk25042.torch271-cp311-cp311-manylinux_2_28_x86_64.whl
-    pip install https://download.sourcefind.cn:65024/directlink/4/onnxruntime/DAS1.7/onnxruntime-1.19.2+das.opt1.dtk25042-cp311-cp311-manylinux_2_28_x86_64.whl
-    pip install https://download.sourcefind.cn:65024/directlink/4/jax/DAS1.7/jax-0.4.34+das.opt1.dtk25042-py3-none-any.whl
-    pip install https://download.sourcefind.cn:65024/directlink/4/jax/DAS1.7/jax_rocm60_pjrt-0.4.34+das.opt1.dtk25042-py3-none-manylinux2014_x86_64.whl
-    pip install https://download.sourcefind.cn:65024/directlink/4/jax/DAS1.7/jax_rocm60_plugin-0.4.34+das.opt1.dtk25042-cp311-cp311-manylinux2014_x86_64.whl
-    pip install https://download.sourcefind.cn:65024/directlink/4/jax/DAS1.7/jaxlib-0.4.34+das.opt1.dtk25042-cp311-cp311-manylinux2014_x86_64.whl
-    pip install https://download.sourcefind.cn:65024/directlink/4/jax_triton/DAS1.7/jax_triton-0.2.0+das.opt1.dtk25042-py3-none-any.whl
-    pip install https://download.sourcefind.cn:65024/directlink/4/triton/DAS1.7/triton-3.1.0+das.opt1.dtk25042-cp311-cp311-manylinux_2_28_x86_64.whl
-    pip install https://download.sourcefind.cn:65024/directlink/4/transformer_engine/DAS1.7/transformer_engine-2.7.0+das.opt1.dtk25042-cp311-cp311-manylinux_2_28_x86_64.whl
-    pip install https://download.sourcefind.cn:65024/directlink/4/flash_attn/DAS1.7/flash_attn-2.6.1+das.opt1.dtk25042-cp311-cp311-manylinux_2_28_x86_64.whl
-    pip install https://download.sourcefind.cn:65024/directlink/4/fastpt/DAS1.7/fastpt-2.2.0+das.dtk25042-cp311-cp311-linux_x86_64.whl
-    pip install https://download.sourcefind.cn:65024/directlink/4/dgl/DAS1.7/dgl-2.2.1+das.opt1.dtk25042-cp311-cp311-manylinux_2_28_x86_64.whl
-    pip install https://download.sourcefind.cn:65024/directlink/9/onesicence/dtk-25.04.2/bionemo_noodles-0.1.2-cp311-cp311-manylinux_2_28_x86_64.whl
-    pip install https://download.sourcefind.cn:65024/directlink/9/onesicence/dtk-25.04.2/nemo_toolkit-2.5.0rc0-py3-none-any.whl
+   conda acitvate 环境
+   bash install_DAS.sh
    ```
 
 
 ## 2. 安装OneScience
-#### 1. 从pypi或其它公共源安装(建议通过2.源码安装)
+### 1. 从pypi或其它公共源安装(建议通过2.源码安装)
 
 ```shell
 pip install onescience
 ```
 
-###### **安装分领域的环境**
-
-* 生信领域
-
-  ```shell
-  pip install -c constraints.txt .[bio]
-  ```
-
-* CFD领域
-
-  ```shell
-  pip install -c constraints.txt .[cfd]
-  ```
-* 材料化学领域
-
-  ```shell
-  pip install -c constraints.txt .[chem]
-  ```
- * Earth领域 
-
-   ```shell
-   pip install -e .
-
-* 材料化学领域 
-
-   ```shell
-   pip install -c constraints.txt .[chem]
-   ```
-
-#### 2. 源码安装
+### 2. 源码安装
 
 ```shell
 # github
-git clone https://github.com/hpccube/OneScience.git
+git clone https://github.com/onescience-ai/OneScience.git
 
 # gitee
-git clone https://gitee.com/hpccube/onescience.git 
+git clone https://gitee.com/onescience-ai/onescience.git
 
 cd onescience
 
-# 基础环境安装
 pip install -c constraints.txt .
-
-分领域安装：
-    # 生信领域
-    pip install -c constraints.txt .[bio]
-  
-    # CFD领域
-    pip install -c constraints.txt .[cfd]
-
-    # Earth领域 
-    pip install -e .
-    
-    # 材料化学领域 
-    pip install -c constraints.txt .[chem]
 ```
-#### 3. 环境变量生效
+### 3. 环境变量生效
 
-**生效数据、模型环境变量：source env.sh**
+**生效数据、模型环境变量**
 
-508为例：
-    
-    数据变量及地址：ONESCIENCE_DATASETS_DIR="/public/onestore/onedatasets"
-    模型变量及地址：ONESCIENCE_MODELS_DIR="/public/onestore/onemodels"
+```
+cd onescience
+source env.sh
+```
+
+### 4. 部分领域配置
+
+流体仿真、材料化学：
+
+```
+source /public/home/easyscience2024/.conda/envs/onescience311/bin/fastpt -E
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$CONDA_PREFIX/lib
+```
+
+生命信息open-8.0.0
+
+```
+# 首先安装必要依赖包
+
+conda install -c https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge -y make cython swig fftw doxygen conda-pack   
+
+# 拉取代码
+# http://10.4.0.1/dcutoolkit/hpcapps/openmm/-/tree/v8.0.0
+cd openmm
+mkdir -p build && cd build
+cmake .. -DCMAKE_INSTALL_PREFIX=../install -DOPENMM_BUILD_COMMON=ON  -DCMAKE_CXX_COMPILER=g++ -DCMAKE_C_COMPILER=gcc
+make -j4
+make test  # 耗时长，要测试200多个单元，可以先跳过，后面报错了在排查
+make install
+make PythonInstall
+
+mkdir -p build-hip && cd build-hip
+cmake ../openmm-hip/ -D OPENMM_DIR=../install -D OPENMM_SOURCE_DIR=../ -D CMAKE_INSTALL_PREFIX=../install -DCMAKE_CXX_COMPILER=g++ -DCMAKE_C_COMPILER=gcc
+make -j16
+make test # 耗时长，要测试200多个单元，可以先跳过，后面报错了在排查
+make install
+```
+
+
 
 # 快速开始
 
@@ -209,7 +171,7 @@ pip install -c constraints.txt .
 >>> print("The shape of output: ", x.shape)
 ```
 
-### 
+
 
 # 多学科案例
 
