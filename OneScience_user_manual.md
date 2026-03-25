@@ -113,6 +113,7 @@ pip install -c constraints.txt .
 ```
 cd onescience
 source env.sh
+source $ROCM_PATH/cuda/env.sh
 ```
 
 ### 4. 部分领域配置
