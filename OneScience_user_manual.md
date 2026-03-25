@@ -76,14 +76,14 @@ conda init bash
 source ~/.bashrc
 ```
 
-1. DAS软件包安装：
+3. DAS软件包安装：
 
-   在DCU上使用时，需要安装DAS包。
+在DCU上使用时，需要安装DAS包。
 
-   ```shell
-   conda acitvate 环境
-   bash install_DAS.sh
-   ```
+```shell
+conda acitvate 环境
+bash install_DAS.sh
+```
 
 
 ## 2. 安装OneScience
