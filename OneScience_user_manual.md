@@ -125,7 +125,7 @@ source /public/home/easyscience2024/.conda/envs/onescience311/bin/fastpt -E
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$CONDA_PREFIX/lib
 ```
 
-生命信息open-8.0.0
+生命信息openmm-8.0.0
 
 ```
 # 首先安装必要依赖包
