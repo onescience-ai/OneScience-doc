@@ -15,17 +15,6 @@
 - [常见问题](#常见问题)
 - [参考资料](#参考资料)
 
-## 项目概述
-
-`onescience-doc` 是 OneScience 项目的文档支持仓库。
-
-目标：
-
-- 提供统一的文档体系，覆盖从安装、入门、API、模型、数据到开发规范
-- 支持中文说明，并兼容英文术语与国际化
-- 自动化构建与预览提效
-- 支持团队协作与贡献流程
-
 ## 仓库结构
 
 ```
@@ -137,12 +126,12 @@ def my_function(param1, param2):
     pass
 ```
 
-### 如何添加自己的模块？
+### 添加自己的模块
 
 #### 步骤 1：在 source/ 下创建你的文档文件
 
 ```markdown
-# source/my_module.md
+# source/模块列表/my_module.md
 # 我的模块说明
 
 ## 功能描述
@@ -163,7 +152,7 @@ result = my_function(x)
 编辑 `source/模块列表/index.md`，添加：
 
 ```markdown
-- [my_module](my_module.md)
+    my_module
 ```
 
 #### 步骤 3：重新生成文档
@@ -176,56 +165,12 @@ make html
 
 ```bash
 cd docs
-sphinx-apidoc -f -e -M -o source/ ../src/
+sphinx-apidoc -f -e -M -o source/需要安装的文件夹 ../src/需要扫描的代码目录
 ```
 
 参数说明：
 - `-e`：每个模块单独一个文件（重要！）
 - `-M`：将模块文档放在模块同名目录中
-
-## 文档构建
-
-### 一键脚本（推荐）
-
-`generate_docs.sh` 脚本会自动执行以下步骤：
-
-```bash
-#!/bin/bash
-
-# 检查并安装 Sphinx
-if ! command -v sphinx-build &> /dev/null
-then
-    echo "⚠️  Sphinx 未安装，正在安装..."
-    pip install sphinx sphinx-rtd-theme --break-system-packages
-fi
-
-# 生成 API 文档
-cd docs
-sphinx-apidoc -f -o source/ ../src/
-
-# 构建 HTML
-echo "📝 正在生成文档..."
-make html
-
-# 成功后打开浏览器
-if [ $? -eq 0 ]; then
-    echo "✅ 文档生成成功！"
-    echo "📄 文档位置: docs/build/html/index.html"
-    # 尝试自动打开浏览器（Mac/Linux/Windows）
-fi
-```
-
-运行脚本：
-
-```bash
-bash generate_docs.sh
-```
-
-脚本功能：
-- 检查并安装 Sphinx 和主题
-- 自动生成 API 文档（从代码注释）
-- 构建 HTML 文档
-- 尝试在浏览器中打开结果
 
 ### 手动构建和常用技巧
 
@@ -270,15 +215,6 @@ html_theme = 'sphinx_rtd_theme'
 - 连接 GitHub Actions/CI，执行 `make html` 并将 `build/html` 部署到 GitHub Pages
 - 或配置 ReadTheDocs 直接拉取 `source/` 并构建
 
-### 高级命令
-
-```bash
-# 自动扫描生成 API 文档
-sphinx-apidoc -f -o source/ ../src/
-
-# 多层模块结构的 API 生成（每个模块单独文件）
-sphinx-apidoc -f -e -M -o source/ ../src/
-```
 
 ## 自定义配置
 
