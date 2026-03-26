@@ -115,15 +115,11 @@ cd onescience
 source env.sh
 source $ROCM_PATH/cuda/env.sh
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$CONDA_PREFIX/lib
+source $CONDA_PREFIX/bin/fastpt -E
 ```
 
 ### 4. 部分领域配置
 
-流体仿真、材料化学：
-
-```
-source /public/home/easyscience2024/.conda/envs/onescience311/bin/fastpt -E
-```
 
 生命信息openmm-8.0.0
 
