@@ -74,6 +74,7 @@ DCU平台：
 module load sghpcdas/25.6 
 conda init bash
 source ~/.bashrc
+module load sghpc-mpi-gcc/26.3 # 其他DTK版本咨询运维人员
 ```
 
 3. DAS软件包安装：
