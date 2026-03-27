@@ -81,7 +81,7 @@ source ~/.bashrc
 在DCU上使用时，需要安装DAS包。
 
 ```shell
-conda acitvate 环境
+conda activate 环境
 bash install_DAS.sh
 ```
 
