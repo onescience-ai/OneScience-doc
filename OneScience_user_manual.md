@@ -112,11 +112,14 @@ pip install -c constraints.txt .
 **生效数据、模型环境变量**
 
 ```
+# 加载conda和DTK，方法见上
+conda activate 环境
+
 cd onescience
 source env.sh
 source $ROCM_PATH/cuda/env.sh
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$CONDA_PREFIX/lib
-source $CONDA_PREFIX/bin/fastpt -E # 仅首次需执行
+source $CONDA_PREFIX/bin/fastpt -E # 仅需首次执行
 ```
 
 ### 4. 部分领域配置
