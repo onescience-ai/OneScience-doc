@@ -8,12 +8,12 @@ OneScience 是基于先进深度学习框架打造的科学计算平台，
 用户可依托现有数据与模块快速搭建自有模型，也能便捷调用前沿热门模型，
 实现模型开发与应用的高效灵活落地。
 
-项目包含了如下模块::
+项目包含了如下模块:
 
-* **xxx** - 
-* **xxx** - 
-* **xxx** - 
-* **xxx** - 
+* **onescience.modules** - 积木式基础模块组件库，涵盖 Attention、Transformer、Encoder/Decoder、Embedding、Sample 等 15+ 类共百余种可复用组件
+* **onescience.models** - 各领域热点 SOTA 模型，包含地球科学（Pangu、XiHe、FuXi 等）、生命信息（Protenix、Evo2）、材料化学（MACE）、计算流体（CFD Benchmark）等
+* **onescience.datapipes** - 标准化数据集接口，支持 ERA5、CMEMS 等主流科学数据格式的统一加载与预处理
+* **onescience.utils** - 科学计算辅助工具，包含数据处理、分布式训练、环境变量管理等通用工具函数
 
 项目架构
 --------

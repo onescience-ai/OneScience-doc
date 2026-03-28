@@ -17,7 +17,6 @@ Transformer3DBlock
 UpSample2D
 UpSample3D
 modules
-modules
 modules.afno
 modules.afno.fourcastnetafno
 modules.afno.oneafno

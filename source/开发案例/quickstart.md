@@ -33,33 +33,36 @@
 基于 OneScience 的 `CMEMSDataset` 标准海洋接口，结合配置文件实现 XiHe 模型的数据集加载。该接口支持高分辨率多通道海洋数据（分辨率：2041×4320），具备高效加载能力，并处理了陆地无效值问题。
 
 #### 数据配置简介
-    # 数据拆分比例
-    train_ratio: 7
-    val_ratio: 2
-    test_ratio: 1
-  
-    img_size: [2041, 4320] # 图像尺寸
-    verbose: true         # 是否输出详细信息
-    cache: false   # 是否启用缓存
 
-    # 通道变量列表
-    channels:
-    - "sea_surface_height_above_geoid"
-    - "sea_surface_temperature"
-    - "sea_water_potential_temperature_1"
-    # ... 其他通道
+```yaml
+# 数据拆分比例
+train_ratio: 7
+val_ratio: 2
+test_ratio: 1
 
-    # 变量映射
-    variables:
-    - "u10"        # 10m U 风分量
-    - "v10"        # 10m V 风分量
-    - "uo"         # eastward_sea_water_velocity
-    # ... 其他变量
+img_size: [2041, 4320]  # 图像尺寸
+verbose: true           # 是否输出详细信息
+cache: false            # 是否启用缓存
 
-    # 时间配置
-    time_range: ["2010-01-01", "2019-12-31"]
-    time_steps: 1
-    time_res: 24
+# 通道变量列表
+channels:
+  - "sea_surface_height_above_geoid"
+  - "sea_surface_temperature"
+  - "sea_water_potential_temperature_1"
+  # ... 其他通道
+
+# 变量映射
+variables:
+  - "u10"   # 10m U 风分量
+  - "v10"   # 10m V 风分量
+  - "uo"    # eastward_sea_water_velocity
+  # ... 其他变量
+
+# 时间配置
+time_range: ["2010-01-01", "2019-12-31"]
+time_steps: 1
+time_res: 24
+```
 
 ---
 
