@@ -3,8 +3,8 @@ modules.attention package
 
 .. automodule:: modules.attention
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 Submodules
 ----------
@@ -12,5 +12,17 @@ Submodules
 .. toctree::
    :maxdepth: 4
 
-   modules.attention.EarthAttention
-   modules.attention.Fuser
+   modules.attention.earthattention2d
+   modules.attention.earthattention3d
+   modules.attention.factattention
+   modules.attention.flashattention
+   modules.attention.linearattention
+   modules.attention.multiheadattention
+   modules.attention.nystrom_attention
+   modules.attention.oneattention
+   modules.attention.physicsattention
+   modules.attention.protenixattention
+   modules.attention.selfattention
+   modules.attention.windowattention
+   modules.attention.xihefeaturegroupattention
+   modules.attention.xihefeatureungroupattention

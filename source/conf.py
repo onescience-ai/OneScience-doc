@@ -6,7 +6,9 @@ import sys
 
 # 添加项目源码路径，使 Sphinx 能够找到并导入模块
 sys.path.insert(0, os.path.abspath('../../src'))
-sys.path.insert(0, os.path.abspath('/public/home/onescience2025404/biao.liu/online-txt/onescience/src/onescience/modules'))
+sys.path.insert(0, os.path.abspath('/public/home/easyscience2024/biao.liu/onescience-doc/onescience/src'))
+sys.path.insert(0, os.path.abspath('/public/home/easyscience2024/biao.liu/onescience-doc/onescience/src/onescience/modules'))
+sys.path.insert(0, os.path.abspath('/public/home/easyscience2024/biao.liu/onescience-doc/onescience/src/onescience/'))
 
 project = 'OneScience使用文档'
 copyright = '2026, SuGon'
