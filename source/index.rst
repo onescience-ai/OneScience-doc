@@ -28,11 +28,11 @@ OneScience 是基于先进深度学习框架打造的科学计算平台，
 
 github开源地址::
 
-https://github.com/hpccube/OneScience
+   https://github.com/hpccube/OneScience
 
 gitee开源地址::
 
-https://gitee.com/hpccube/onescience
+   https://gitee.com/hpccube/onescience
 
 
 模块文档
