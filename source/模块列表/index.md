@@ -3,7 +3,6 @@
 ```{toctree}
 :maxdepth: 4
 :caption: 安装手册
-
 DownSample2D
 DownSample3D
 EarthAttention2D

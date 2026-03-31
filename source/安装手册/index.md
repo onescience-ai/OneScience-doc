@@ -6,4 +6,5 @@
 
 install_DCU
 install_GPU
+install_document
 ```

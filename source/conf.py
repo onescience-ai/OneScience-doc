@@ -79,9 +79,12 @@ html_theme = 'sphinx_rtd_theme'  # 默认主题，也可以改为 'sphinx_rtd_th
 
 # 主题选项
 html_theme_options = {
-    'description': 'OneScience在线文档',
-    'github_user': 'biao.liu',
-    'github_repo': 'Onescience',
+    # 只保留 RTD 主题支持的选项
+    "collapse_navigation": False,
+    "sticky_navigation": True,
+    "navigation_depth": 4,
+    "includehidden": True,
+    "titles_only": False
 }
 
 # 静态文件路径

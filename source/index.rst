@@ -18,7 +18,7 @@ OneScience 是基于先进深度学习框架打造的科学计算平台，
 项目架构
 --------
 
-.. image:: ../../images/image.png
+.. image:: ../images/image.png
    :alt: 这是一个示例图片
    :width: 600px
    :align: center
@@ -47,6 +47,7 @@ gitee开源地址::
    模块列表/index
    热点模型/index
    开发案例/index
+   模块知识库/index
    
 
 索引和表格
