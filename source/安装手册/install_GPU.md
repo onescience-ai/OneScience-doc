@@ -27,9 +27,9 @@ python版本：
     ```
 
 ### 2. 安装OneScience
-**安装OneScience并激活其环境变量，推荐首选使用2.2源码安装OneScience**
-#### 2.1 从pypi或其它公共源安装 
-```shel
+#### 1. 从pypi或其它公共源安装(建议通过2.源码安装)
+
+```shell
 pip install onescience-gpu
 ```
 
@@ -58,7 +58,7 @@ pip install onescience-gpu
    pip install -e .
    ```
 
-#### 2.2 源码安装
+#### 2. 源码安装
 
 ```shell
 # github
@@ -70,7 +70,7 @@ git clone https://gitee.com/hpccube/onescience.git
 cd onescience
 ```
 
-#### 2.3 环境变量生效
+#### 3. 环境变量生效
 
 **生效数据、模型、计算卡环境变量：source env.sh**
 
@@ -80,7 +80,7 @@ cd onescience
     模型变量及地址：ONESCIENCE_MODELS_DIR="/public/onestore/onemodels"
 计算卡:GPU
 
-### 3. 基础环境安装
+### 基础环境安装
 ```shell
 pip install .
 ```
