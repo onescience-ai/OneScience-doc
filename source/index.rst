@@ -43,10 +43,10 @@ gitee开源地址::
    :caption: OneScience文档:
 
    安装手册/index
-   数据说明/index
    模块列表/index
    热点模型/index
    开发案例/index
+   数据说明/index
    模块知识库/index
    
 

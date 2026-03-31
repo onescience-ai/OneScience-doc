@@ -64,13 +64,13 @@ python版本：
    ```
 
 ### 2. 安装OneScience
-#### 1. 从pypi或其它公共源安装(建议通过2.源码安装)
-
+**安装OneScience并激活其环境变量，推荐首选使用2.2源码安装OneScience**
+#### 2.1 从pypi或其它公共源安装 
 ```shel
 pip install onescience-dcu
 ```
 
-#### **安装分领域的环境**
+**安装分领域的环境**
 
 * 生信领域
 
@@ -95,7 +95,7 @@ pip install onescience-dcu
    pip install -e .
    ```
 
-#### 2. 源码安装
+#### 2.2 源码安装
 
 ```shell
 # github
@@ -107,22 +107,22 @@ git clone https://gitee.com/hpccube/onescience.git
 cd onescience
 ```
 
-#### 3. 环境变量生效
+#### 2.3 环境变量生效
 
 **生效数据、模型、计算卡环境变量：source env.sh**
 
-    数据、模型变量及地址：以曙光新一代机器平台508为例：
+    数据、模型变量及地址（以曙光新一代机器平台508为例）：
 
     数据变量及地址：ONESCIENCE_DATASETS_DIR="/public/onestore/onedatasets"
     模型变量及地址：ONESCIENCE_MODELS_DIR="/public/onestore/onemodels"
 计算卡：DCU
 
-### 基础环境安装
+### 3.基础环境安装
 ```shell
 pip install -c constraints.txt .
 ```
 
-#### 分领域安装：
+####  分领域安装：
 
 * 生信领域
 

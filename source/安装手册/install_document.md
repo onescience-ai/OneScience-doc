@@ -40,12 +40,12 @@ conda activate 环境名
 
 source ${ROCM_PATH}/cuda/env.sh
 
-# 首先安装必要依赖包
+## 首先安装必要依赖包
 
 conda install -c https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge -y make cython swig fftw doxygen conda-pack   
 
-# 拉取代码
-# http://10.4.0.1/dcutoolkit/hpcapps/openmm/-/tree/v8.0.0
+## 拉取代码
+**http://10.4.0.1/dcutoolkit/hpcapps/openmm/-/tree/v8.0.0**
 cd openmm
 mkdir -p build && cd build
 cmake .. -DCMAKE_INSTALL_PREFIX=../install -DOPENMM_BUILD_COMMON=ON  -DCMAKE_CXX_COMPILER=g++ -DCMAKE_C_COMPILER=gcc
