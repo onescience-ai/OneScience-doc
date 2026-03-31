@@ -2,7 +2,7 @@
 
 ## 开通计算资源
   * OneScience支持在国产算力平台上进行开发，可以注册使用[国家超算互联网算力资源](https://www.scnet.cn/)后，在超算互联使用算力;
-  * 联系支持人员进行算力支持；
+  * 请联系文档下方支持人员，进行算力支持；
 
 ## 自定义安装与配置
 
@@ -12,7 +12,8 @@ DCU平台：
 
    在光合社区下载，下载地址： https://download.sourcefind.cn:65024/1/main/DTK-25.04.3
 
-   需要在运行代码前手动加载DTK环境，在超算集群使用可通过module av查看提供的DTK环境并加载，例如SCNET核心一区集群内可通过` module load sghpc-mpi-gcc/26.3`直接加载25.04.3版本DTK环境（`其他DTK版本可以询问相关专业人员`）；
+   需要在运行代码前手动加载DTK环境，在超算集群使用可通过module av查看提供的DTK环境并加载;
+   在SCNET核心一区集群内可通过` module load sghpc-mpi-gcc/26.3`直接加载25.04.3版本DTK环境（`其他DTK版本可以询问相关专业人员`）；
 
    部分模型需要加载cuda环境，可以使用：`source $ROCM_PATH/cuda/env.sh`进行加载；
 
@@ -70,9 +71,9 @@ export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$CONDA_PREFIX/lib
 source $CONDA_PREFIX/bin/fastpt -E # 仅需首次执行
 ```
 
-# 快速开始
+## 快速开始
 
-## 安装测试
+### 安装测试
 
 ```python
 >>> import torch
@@ -90,3 +91,8 @@ source $CONDA_PREFIX/bin/fastpt -E # 仅需首次执行
 >>> print("model: ", model)
 >>> print("The shape of output: ", x.shape)
 ```
+## 支持人员联系方式
+
+<div align="center">
+  <img src="../_static/WeChat.jpg" width="300" height="400" alt="XiHe 复现结果对比">
+</div>

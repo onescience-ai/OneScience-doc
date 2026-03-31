@@ -18,7 +18,7 @@ OneScience 是基于先进深度学习框架打造的科学计算平台，
 项目架构
 --------
 
-.. image:: ../images/image.png
+.. image:: ./source/_static/struct.png
    :alt: 这是一个示例图片
    :width: 600px
    :align: center
