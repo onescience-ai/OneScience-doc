@@ -122,34 +122,6 @@ export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$CONDA_PREFIX/lib
 source $CONDA_PREFIX/bin/fastpt -E # 仅需首次执行
 ```
 
-### 4. 部分领域配置
-
-
-生命信息openmm-8.0.0
-
-```
-# 首先安装必要依赖包
-
-conda install -c https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge -y make cython swig fftw doxygen conda-pack   
-
-# 拉取代码
-# http://10.4.0.1/dcutoolkit/hpcapps/openmm/-/tree/v8.0.0
-cd openmm
-mkdir -p build && cd build
-cmake .. -DCMAKE_INSTALL_PREFIX=../install -DOPENMM_BUILD_COMMON=ON  -DCMAKE_CXX_COMPILER=g++ -DCMAKE_C_COMPILER=gcc
-make -j4
-make test  # 耗时长，要测试200多个单元，可以先跳过，后面报错了在排查
-make install
-make PythonInstall
-
-mkdir -p build-hip && cd build-hip
-cmake ../openmm-hip/ -D OPENMM_DIR=../install -D OPENMM_SOURCE_DIR=../ -D CMAKE_INSTALL_PREFIX=../install -DCMAKE_CXX_COMPILER=g++ -DCMAKE_C_COMPILER=gcc
-make -j16
-make test # 耗时长，要测试200多个单元，可以先跳过，后面报错了在排查
-make install
-```
-
-
 
 # 快速开始
 
