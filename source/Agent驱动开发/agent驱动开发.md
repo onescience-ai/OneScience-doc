@@ -1,34 +1,7 @@
 # 使用OneScience驱动开发指南
 
-
-## 1. 开通计算资源
-
-
-OneScience支持在国产算力平台上进行开发，可以注册使用国家超算互联网算力资源（https://www.scnet.cn/）
-
-注册超算互联网账号
-
-基于TRAE根据开发指南使用OneScience进行开发
-
-## 2. 下载OneScience
-
-在**登录节点**在执行以下命令:
-
-```
-git clone https://gitee.com/onescience-ai/onescience.git
-cd onescience
-git clone https://gitee.com/onescience-ai/oneskills.git
-```
-
-项目说明：
-
-- **onescience**：核心框架（智能体调度、执行引擎）
-- **oneskills**：技能库（Skills + Prompts）
-
-项目下载完成后,你可以在多种智能体中使用OneScience驱动开发。
-
-## 3. 基于TRAE开发
-### 3.1开发流程
+## 1. 基于TRAE开发
+### 1.1开发流程
 
 1.前往官网： https://www.trae.cn/  下载最新版 Trae，完成后注册并登录Trae
 
@@ -58,7 +31,7 @@ git clone https://gitee.com/onescience-ai/oneskills.git
 
 推荐开发方式：Code Solo 模式。
 
-### 3.2 开发案例与建议
+### 1.2 开发案例与建议
 
 #### 案例1: 将Pangu-weather中的Swin-Transformer Fuser替换为 FourCastNet的AFNO
 
@@ -87,8 +60,8 @@ git clone https://gitee.com/onescience-ai/oneskills.git
 
 其它同案例1。
 
-## 4. 基于codex开发
-### 4.1 codex安装
+## 2. 基于codex开发
+### 2.1 codex安装
 
 ```
 npm install -g @openai/codex
@@ -136,8 +109,8 @@ codex
      <img src="../_static/codex.png" width="600" height="350" alt="Trace">
    </div>
 
-### 4.2 开发案例与建议
-#### 4.2.1 案例1： 生成一个基于开源模型构建一个全球+区域的天气预报系统。
+### 2.2 开发案例与建议
+#### 2.2.1 案例1： 生成一个基于开源模型构建一个全球+区域的天气预报系统。
 
 **需求场景**：我想要一个基于开源模型构建一个全球+区域的天气预报系统。使用 FourCastNet 官方开源权重中最后一层的全球特征，同时，提供局部区域的气象数据及相关经纬度信息进行区域映射，训练一个能够融合全球特征的FourCastNet模型进行高分辨率预测。
 
@@ -150,7 +123,7 @@ codex
 
 智能体会根据prompt.md的指令读取`./oneskills/.claude`目录下的context.md和architecture.md文件, 并根据文件内容进行任务规划，最后根据任务规划进行开发。
 
-### 5. Claudecode安装
+### 3. Claudecode安装
 
 ```bash
 npm install -g @anthropic-ai/claude-code
@@ -186,8 +159,8 @@ claude chat
      <img src="../_static/claudecode.png" width="600" height="350" alt="Trace">
    </div>
 
-### 5.2 开发案例与建议
-#### 5.2.1 案例1：将 Pangu-weather 中的 Swin-Transformer Fuser 替换为 FourCastNet 的 AFNO
+### 3.2 开发案例与建议
+#### 3.2.1 案例1：将 Pangu-weather 中的 Swin-Transformer Fuser 替换为 FourCastNet 的 AFNO
 
 编写需求prompt
 ```markdown
@@ -198,7 +171,7 @@ claude chat
 
 智能体会根据prompt.md的指令读取`./oneskills/.claude`目录下的context.md和architecture.md文件, 并根据文件内容进行任务规划，最后根据任务规划进行开发与code review， 确保代码的质量。
 
-#### 5.2.2 案例2：将 Pangu 的 encoder 和 FuXi 的 decoder 拼接
+#### 3.2.2 案例2：将 Pangu 的 encoder 和 FuXi 的 decoder 拼接
 
 编写需求prompt
 ```markdown
