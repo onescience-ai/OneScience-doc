@@ -1,41 +1,68 @@
 # 使用OneScience驱动开发指南
 
-## 1.基于TRAE开发
-### 1.1开发流程
+## 开通计算资源
 
-1.[前往官网](https://www.trae.cn/) 下载最新版 Trae，完成后注册并登录Trae
+  * OneScience支持在国产算力平台上进行开发，可以注册使用[国家超算互联网算力资源](https://www.scnet.cn/)后，在超算互联使用算力;
+  * 请联系文档下方支持人员，进行算力支持；
+
+## 开发说明
+
+**思路说明**
+
+  * OneScience驱动开发的核心思路是通过编写需求prompt的方式，来驱动智能体对Science模型自动化构建开发。
+  * OneScience工程中内嵌组件、数据、模型知识库，智能体能够根据需求prompt中的信息，自动调用对应的能力，该能力可以大幅度提升智能体对Science的代码理解和生成能力，确保生成工程的正确性和确定性。
+  * prompt需要包含明确的任务目标、相关的技能和知识库路径，并且需要遵守对应智能体的prompt规范。
+  * 智能体会根据需求prompt中的信息，自动调用对应的技能，完成任务。
+  * 生成后的工程，可以在OneScience运行环境进行调试和验证，确保功能的正确性和性能的优化。(**具体OneScience环境安装可参考安装手册**)
+
+**具体流程**
+
+以下内容需在 **登录节点** 在执行:
+  * mkdir MyProject
+  * cd MyProject
+  * git clone https://gitee.com/onescience-ai/onescience.git
+  * cd onescience
+  * git clone https://gitee.com/onescience-ai/oneskills.git
+
+**能力说明**
+  * **onescience**：核心框架（智能体调度、执行引擎）
+  * **oneskills**：技能库（Skills + Prompts）
+
+项目下载完成后,即可在多种智能体中使用OneScience驱动开发。
+
+## 基于TRAE开发
+### 开发流程
+
+* [前往官网](https://www.trae.cn/) 下载最新版 Trae，完成后注册并登录Trae
 
    <div align="center">
      <img src="../_static/login_trae.png" width="300" height="250" alt="Trace">
    </div>
 
-2.登录后，在Trae中配置SCNET登录节点远程SSH连接
+* 登录后，在Trae中配置SCNET登录节点远程SSH连接
 
    <div align="center">
      <img src="../_static/scnet_ssh.png" width="300" height="350" alt="Trace">
    </div>
 
- 在获取计算资源后，例如核心节点【分区一】资源，打开命令行工具，进入核心节点分区一，如上图，点击左上角SSH连接按钮，下载密钥，并在Trae中配置SSH远程连接:
+* 在获取计算资源后，例如核心节点【分区一】资源，打开命令行工具，进入核心节点分区一，如上图，点击左上角SSH连接按钮，下载密钥，并在Trae中配置SSH远程连接:
 
    <div align="center">
      <img src="../_static/ssh_config.png" width="400" height="250" alt="Trace">
    </div>
-在Trae的远程资源管理器中打开 刚才配置的Host. 并打开上面下载的onescience项目目录.
-
-如图界面所示:
+* 在Trae的远程资源管理器中打开 刚才配置的Host. 并打开上面下载的onescience项目目录。如图界面所示:
 
    <div align="center">
      <img src="../_static/fullscren.png" width="400" height="250" alt="Trace">
    </div>
-现在就可以在右侧 交互界面中使用 Trae+OneScience开发了。
+**现在就可以在右侧 交互界面中使用 Trae+OneScience开发了，推荐开发方式：Code Solo 模式**
 
-推荐开发方式：Code Solo 模式。
-
-### 1.2 开发案例与建议
+### 案例展示
 
 #### 案例1: 将Pangu-weather中的Swin-Transformer Fuser替换为 FourCastNet的AFNO
 
-编写需求prompt
+**编写需求prompt**
+
 ```markdown
 基于./oneskills/trae/task/SKILL.md中的工作流执行以下任务：
 
@@ -51,7 +78,8 @@
 
 #### 案例2: 将Pangu的encode和FuXi的decoder拼接
 
-编写需求prompt
+**编写需求prompt**
+
 ```markdown
 基于 ./oneskills/trae/task/SKILL.md 中的工作流执行以下任务：
 
@@ -60,8 +88,8 @@
 
 其它同案例1。
 
-## 2. 基于codex开发
-### 2.1 codex安装
+## 基于codex开发
+###  codex安装
 
 ```
 npm install -g @openai/codex
@@ -109,8 +137,8 @@ codex
      <img src="../_static/codex.png" width="400" height="250" alt="Trace">
    </div>
 
-### 2.2 开发案例与建议
-#### 2.2.1 案例1： 生成一个基于开源模型构建一个全球+区域的天气预报系统
+### 开发案例与建议
+#### 案例1： 生成一个基于开源模型构建一个全球+区域的天气预报系统
 
 **需求场景**：我想要一个基于开源模型构建一个全球+区域的天气预报系统。使用 FourCastNet 官方开源权重中最后一层的全球特征，同时，提供局部区域的气象数据及相关经纬度信息进行区域映射，训练一个能够融合全球特征的FourCastNet模型进行高分辨率预测。
 
@@ -123,7 +151,7 @@ codex
 
 智能体会根据prompt.md的指令读取`./oneskills/.claude`目录下的context.md和architecture.md文件, 并根据文件内容进行任务规划，最后根据任务规划进行开发。
 
-## 3. Claudecode安装
+## Claudecode安装
 
 ```bash
 npm install -g @anthropic-ai/claude-code
@@ -159,8 +187,8 @@ claude chat
      <img src="../_static/claudecode.png" width="400" height="250" alt="Trace">
    </div>
 
-### 3.2 开发案例与建议
-#### 3.2.1 案例1：将 Pangu-weather 中的 Swin-Transformer Fuser 替换为 FourCastNet的AFNO
+###  开发案例与建议
+####  案例1：将 Pangu-weather 中的 Swin-Transformer Fuser 替换为 FourCastNet的AFNO
 
 编写需求prompt
 ```markdown
@@ -171,7 +199,7 @@ claude chat
 
 智能体会根据prompt.md的指令读取`./oneskills/.claude`目录下的context.md和architecture.md文件, 并根据文件内容进行任务规划，最后根据任务规划进行开发与code review，确保代码的质量。
 
-#### 3.2.2 案例2：将Pangu的 encoder和FuXi的decoder拼接
+####  案例2：将Pangu的 encoder和FuXi的decoder拼接
 
 编写需求prompt
 ```markdown
@@ -181,3 +209,9 @@ claude chat
 将上述的prompt复制到claudecode插件对话框中，点击发送按钮，即可开始执行任务。
 
 智能体会根据prompt.md的指令读取`./oneskills/.claude`目录下的context.md和architecture.md文件, 并根据文件内容进行任务规划，最后根据任务规划进行开发与code review， 确保代码的质量。
+
+## 支持人员联系方式
+
+<div align="center">
+  <img src="../_static/WeChat.jpg" width="300" height="400" alt="XiHe 复现结果对比">
+</div>
