@@ -64,12 +64,12 @@ conda init bash
 source ~/.bashrc
 module load sghpc-mpi-gcc/26.3  # 根据需要选择DTK版本
 conda create -n $env_name python=3.11
-conda activate onescience
+conda activate $env_name
 ```
 
 ### 第3步: 安装DAS软件包
 
-> **说明**: DCU平台必须安装DAS包,可以在下一步骤OneScience安装后用库中脚本安装
+> **说明**: DCU平台必须安装DAS包,建议OneScience安装后用库中脚本安装，安装步骤操作如下：
 
 ```shell
 conda activate $env_name
