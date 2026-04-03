@@ -226,8 +226,6 @@ pip install sphinx-autobuild
 sphinx-autobuild source build/html
 ```
 
-访问 http://127.0.0.1:8000，修改文件后自动刷新。
-
 ### 线上部署
 
 - **GitHub Actions**：配置 CI 执行 `make html`，将 `build/html` 部署到 GitHub Pages
