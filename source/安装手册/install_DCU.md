@@ -15,7 +15,7 @@ DCU平台：
    需要在运行代码前手动加载DTK环境，在超算集群使用可通过module av查看提供的DTK环境并加载;
    在SCNET核心一区集群内可通过` module load sghpc-mpi-gcc/26.3`直接加载25.04.3版本DTK环境（`其他DTK版本可以询问相关专业人员`）；
 
-   部分模型需要加载cuda环境，可以使用：`source $ROCM_PATH/cuda/env.sh`进行加载；
+   需要加载cuda环境，可以使用：`source $ROCM_PATH/cuda/env.sh`进行加载；
 
 2. 创建conda环境（请注意创建python3.11版本环境）
 
