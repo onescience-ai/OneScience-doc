@@ -39,15 +39,15 @@ git clone https://gitee.com/onescience-ai/oneskills.git
     
     * 进入“人工智能”标签，创建一个Notebook运行环境，
     
-      <img src=".\image\image-20260403104922976.png" alt="image-20260403104922976" style="zoom:50%;" />
+      <img src="./image/image-20260403104922976.png" alt="image-20260403104922976" style="zoom:50%;" />
     
     * **配置建议**：选择包含 `PyTorch` 或 其他所需框架的基础镜像
     
-      <img src=".\image\image-20260403105229723.png" alt="image-20260403105229723" style="zoom: 50%;" />
+      <img src="./image/image-20260403105229723.png" alt="image-20260403105229723" style="zoom: 50%;" />
     
     * 完成远端计算环境创建与配置，并获取ssh链接信息。
     
-      ![image-20260403105453926](.\image\image-20260403105453926.png)
+      ![image-20260403105453926](./image/image-20260403105453926.png)
     
       可以使用对应的ssh指令与密码在本地vscode配置远程连接。
 
@@ -62,7 +62,7 @@ git clone https://gitee.com/onescience-ai/oneskills.git
     
       输入密码后，连接成功，
     
-      <img src=".\image\image-20260403115907866.png" alt="image-20260403115907866" style="zoom:50%;" />
+      <img src="./image/image-20260403115907866.png" alt="image-20260403115907866" style="zoom:50%;" />
     
 3.  **初始化 OneScience**：
     在 VS Code 集成终端中执行：
@@ -86,11 +86,11 @@ oneskills 是基于onescience的前端编程模块，用来嵌入在当前项目
 
 1. **使用Trae打开项目目录** 
 
-   <img src=".\image\image-20260403101508019.png" alt="image-20260403101508019" style="zoom:50%;" />
+   <img src="./image/image-20260403101508019.png" alt="image-20260403101508019" style="zoom:50%;" />
 
    在弹出的选择框里找到自己的项目文件夹，
 
-   <img src=".\image\image-20260403101717006.png" alt="image-20260403101717006" style="zoom:50%;" />
+   <img src="./image/image-20260403101717006.png" alt="image-20260403101717006" style="zoom:50%;" />
 
    选择即可。
 
@@ -110,11 +110,11 @@ oneskills 是基于onescience的前端编程模块，用来嵌入在当前项目
    将Pangu-Weather模型中的Swin-Transformer Fuser模块替换为FourCastNet的AFNO（Adaptive Fourier Neural Operator）模块，并将改造完成的完整模型代码保存至当前项目hybrid_pangu_fourcastnet.py文件中。
    ```
 
-   <img src=".\image\image-20260403103016866.png" alt="image-20260403103016866" style="zoom:50%;" />
+   <img src="./image/image-20260403103016866.png" alt="image-20260403103016866" style="zoom:50%;" />
 
    我们可以看到，智能体基于onescience生成了我们想要的代码，并能直接在国产加速卡环境上运行。
 
-   ![hybrid_pangu_fourcastnet](.\image\hybrid_pangu_fourcastnet.PNG)
+   ![hybrid_pangu_fourcastnet](./image/hybrid_pangu_fourcastnet.PNG)
 
 ### 3.2 自定义skills
 
@@ -211,6 +211,6 @@ oneskills 是基于onescience的前端编程模块，用来嵌入在当前项目
 
 4. 在终端直接运行生成的代码
 
-   ![hybrid_pangu_fourcastnet](.\image\hybrid_pangu_fourcastnet.PNG)
+   ![hybrid_pangu_fourcastnet](./image/hybrid_pangu_fourcastnet.PNG)
 
    
